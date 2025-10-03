@@ -1,0 +1,49 @@
+using UnityEngine;
+
+public class PlayerHealth : MonoBehaviour
+{
+    [Header("Health Settings")]
+    public float maxHealth = 100f;
+    public float currentHealth;
+    
+    private SpriteRenderer spriteRenderer;
+    
+    void Start()
+    {
+        currentHealth = maxHealth;
+        spriteRenderer = GetComponent<SpriteRenderer>();
+        Debug.Log($"Player health initialized: {currentHealth}/{maxHealth}");
+    }
+    
+    public void TakeDamage(float damage)
+    {
+        currentHealth -= damage;
+        currentHealth = Mathf.Clamp(currentHealth, 0, maxHealth);
+        
+        Debug.Log($"Player took {damage} damage! Health: {currentHealth}/{maxHealth}");
+        
+        // Visual damage feedback
+        StartCoroutine(DamageFlash());
+        
+        if (currentHealth <= 0)
+        {
+            Die();
+        }
+    }
+    
+    System.Collections.IEnumerator DamageFlash()
+    {
+        if (spriteRenderer == null) yield break;
+        
+        Color originalColor = spriteRenderer.color;
+        spriteRenderer.color = Color.red;
+        yield return new WaitForSeconds(0.2f);
+        spriteRenderer.color = originalColor;
+    }
+    
+    public void Die()
+    {
+        Debug.Log("Player died! Restarting level...");
+        UnityEngine.SceneManagement.SceneManager.LoadScene(UnityEngine.SceneManagement.SceneManager.GetActiveScene().name);
+    }
+}
