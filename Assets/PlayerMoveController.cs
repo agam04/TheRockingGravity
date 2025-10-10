@@ -40,8 +40,6 @@ public class PlayerMoveController : MonoBehaviour
     [SerializeField] private Transform groundCheckPoint;
 
     private bool isInTopDownMode = false;
-
-    // Add reference to health/death system
     private PlayerHealth playerHealth;
 
     private void Awake()
@@ -169,6 +167,31 @@ public class PlayerMoveController : MonoBehaviour
             ApplyHorizontalMovement();
             TryConsumeJump();
             ApplyVariableJumpCut();
+        }
+    }
+
+    private void OnTriggerEnter2D(Collider2D other)
+    {
+        if (isInTopDownMode && other.CompareTag("Hole"))
+        {
+            DieFromFallingInHole();
+        }
+    }
+
+    // Handle death when falling in a hole in top-down mode
+    private void DieFromFallingInHole()
+    {
+        Debug.Log("Player fell in a hole in top-down mode! Dying...");
+        
+        if (playerHealth != null)
+        {
+            playerHealth.Die();
+        }
+        else
+        {
+            // Fallback if no PlayerHealth component
+            UnityEngine.SceneManagement.SceneManager.LoadScene(
+                UnityEngine.SceneManagement.SceneManager.GetActiveScene().name);
         }
     }
 
