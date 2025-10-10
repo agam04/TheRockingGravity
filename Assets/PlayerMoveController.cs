@@ -41,10 +41,23 @@ public class PlayerMoveController : MonoBehaviour
 
     private bool isInTopDownMode = false;
 
+    // Add reference to health/death system
+    private PlayerHealth playerHealth;
+
     private void Awake()
     {
         rb = GetComponent<Rigidbody2D>();
         if (!sprite) sprite = GetComponentInChildren<SpriteRenderer>();
+        
+        // Try to get PlayerHealth component
+        playerHealth = GetComponent<PlayerHealth>();
+        if (playerHealth == null)
+        {
+            // If no PlayerHealth component, try to find it in parent or children
+            playerHealth = GetComponentInParent<PlayerHealth>();
+            if (playerHealth == null) playerHealth = GetComponentInChildren<PlayerHealth>();
+        }
+        
         InitKeyUIOriginals();
         
         groundCheckFilter = new ContactFilter2D();
@@ -73,6 +86,10 @@ public class PlayerMoveController : MonoBehaviour
     {
         GravityManager.OnGravityChanged += OnGravityChanged;
         GravityManager.OnTopDownModeChanged += OnTopDownModeChanged;
+    
+        // Subscribe to the static death event from PlayerHealth
+        PlayerHealth.OnPlayerDeathEvent += OnPlayerDeath;
+    
         LoadSavePoint();
     }
 
@@ -80,6 +97,30 @@ public class PlayerMoveController : MonoBehaviour
     {
         GravityManager.OnGravityChanged -= OnGravityChanged;
         GravityManager.OnTopDownModeChanged -= OnTopDownModeChanged;
+    
+        // Unsubscribe from death event
+        PlayerHealth.OnPlayerDeathEvent -= OnPlayerDeath;
+    }
+
+    private void OnPlayerDeath()
+    {
+        // Force exit top-down mode when player dies
+        if (GravityManager.Instance && GravityManager.Instance.IsTopDownMode)
+        {
+            GravityManager.Instance.ForceExitTopDownMode();
+        }
+    
+        // Reset player state
+        isInTopDownMode = false;
+        jumpsUsed = 0;
+    
+        // Ensure gravity is properly set
+        if (rb != null)
+        {
+            rb.gravityScale = GravityManager.Instance.IsGravityReversed ? 
+                GravityManager.Instance.reversedGravityScale : 
+                GravityManager.Instance.normalGravityScale;
+        }
     }
 
     private void OnTopDownModeChanged(bool topDownEnabled)

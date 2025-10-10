@@ -17,8 +17,8 @@ public class GravityManager : MonoBehaviour
     private bool isTopDownMode = false;
     private bool canToggleGravity = false;
     
-    // Public property to check if gravity is reversed
     public bool IsGravityReversed => isGravityReversed;
+    public bool IsTopDownMode => isTopDownMode;
     
     private void Awake()
     {
@@ -42,12 +42,18 @@ public class GravityManager : MonoBehaviour
     
     void Update()
     {
-        if (Input.GetKeyDown(gravityToggleKey) && canToggleGravity && !isTopDownMode)
+        // Check for exiting top-down mode with either T or G
+        if (isTopDownMode && (Input.GetKeyDown(topDownToggleKey) || Input.GetKeyDown(gravityToggleKey)))
+        {
+            ToggleTopDownMode();
+        }
+        // Normal gravity toggle (only when not in top-down mode)
+        else if (Input.GetKeyDown(gravityToggleKey) && canToggleGravity && !isTopDownMode)
         {
             ToggleGravity();
         }
-        
-        if (Input.GetKeyDown(topDownToggleKey))
+        // Enter top-down mode with T (only when not already in top-down mode)
+        else if (Input.GetKeyDown(topDownToggleKey) && !isTopDownMode)
         {
             ToggleTopDownMode();
         }
@@ -90,6 +96,16 @@ public class GravityManager : MonoBehaviour
         }
     }
     
-    // Public property to check if we're in top-down mode
-    public bool IsTopDownMode => isTopDownMode;
+    public void ForceExitTopDownMode()
+    {
+        if (isTopDownMode)
+        {
+            isTopDownMode = false;
+            Physics2D.gravity = new Vector2(0f, -9.81f);
+            float gravityScale = isGravityReversed ? reversedGravityScale : normalGravityScale;
+            OnGravityChanged?.Invoke(gravityScale);
+            OnTopDownModeChanged?.Invoke(false);
+            Debug.Log("Top-down mode force exited (player died)");
+        }
+    }
 }
