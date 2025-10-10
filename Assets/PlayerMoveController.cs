@@ -32,11 +32,14 @@ public class PlayerMoveController : MonoBehaviour
 
     private Rigidbody2D rb;
     private float inputX;
+    private float inputY;
     private float lastJumpPressedTime = -999f;
     private bool isGrounded;
     private int jumpsUsed = 0;
     [SerializeField] private float flip = 180f;
     [SerializeField] private Transform groundCheckPoint;
+
+    private bool isInTopDownMode = false;
 
     private void Awake()
     {
@@ -51,8 +54,6 @@ public class PlayerMoveController : MonoBehaviour
 
     private void LoadSavePoint()
     {
-        //PlayerPrefs.DeleteAll(); // If want delete save point info, use.
-
         if (!PlayerPrefs.HasKey("PlayerPosX")) return;
         var savedG = PlayerPrefs.GetFloat("PlayerGravity");
         var savedX = PlayerPrefs.GetFloat("PlayerPosX");
@@ -71,12 +72,35 @@ public class PlayerMoveController : MonoBehaviour
     private void Start()
     {
         GravityManager.OnGravityChanged += OnGravityChanged;
+        GravityManager.OnTopDownModeChanged += OnTopDownModeChanged;
         LoadSavePoint();
     }
 
     private void OnDestroy()
     {
         GravityManager.OnGravityChanged -= OnGravityChanged;
+        GravityManager.OnTopDownModeChanged -= OnTopDownModeChanged;
+    }
+
+    private void OnTopDownModeChanged(bool topDownEnabled)
+    {
+        isInTopDownMode = topDownEnabled;
+        
+        if (topDownEnabled)
+        {
+            rb.linearVelocity = new Vector2(rb.linearVelocity.x, 0f);
+            rb.gravityScale = 0f;
+        }
+        else
+        {
+            if (GravityManager.Instance)
+            {
+                float gravityScale = GravityManager.Instance.IsGravityReversed ? 
+                    GravityManager.Instance.reversedGravityScale : 
+                    GravityManager.Instance.normalGravityScale;
+                rb.gravityScale = gravityScale;
+            }
+        }
     }
 
     private void Update()
@@ -90,13 +114,21 @@ public class PlayerMoveController : MonoBehaviour
 
     private void FixedUpdate()
     {
-        if (GravityManager.Instance)
+        if (GravityManager.Instance && !isInTopDownMode)
         {
             GravityManager.Instance.SetCanToggleGravity(isGrounded);
         }
-        ApplyHorizontalMovement();
-        TryConsumeJump();
-        ApplyVariableJumpCut();
+        
+        if (isInTopDownMode)
+        {
+            ApplyTopDownMovement();
+        }
+        else
+        {
+            ApplyHorizontalMovement();
+            TryConsumeJump();
+            ApplyVariableJumpCut();
+        }
     }
 
     private void ReadInput()
@@ -105,7 +137,11 @@ public class PlayerMoveController : MonoBehaviour
         float right = (Input.GetKey(KeyCode.D) || Input.GetKey(KeyCode.RightArrow)) ? 1f : 0f;
         inputX = left + right;
 
-        if (Input.GetKeyDown(KeyCode.Space))
+        float up = (Input.GetKey(KeyCode.W) || Input.GetKey(KeyCode.UpArrow)) ? 1f : 0f;
+        float down = (Input.GetKey(KeyCode.S) || Input.GetKey(KeyCode.DownArrow)) ? -1f : 0f;
+        inputY = up + down;
+
+        if (Input.GetKeyDown(KeyCode.Space) && !isInTopDownMode)
             lastJumpPressedTime = Time.time;
     }
 
@@ -116,11 +152,29 @@ public class PlayerMoveController : MonoBehaviour
         rb.linearVelocity = v;
     }
 
+    private void ApplyTopDownMovement()
+    {
+        Vector2 movement = new Vector2(inputX, inputY).normalized * moveSpeed;
+        rb.linearVelocity = movement;
+    }
+
     private void HandleFacing()
     {
         if (!sprite) return;
-        if (inputX < 0f) playerModel.transform.rotation = Quaternion.Euler(0f, flip, 0f);
-        else if (inputX > 0f) playerModel.transform.rotation = Quaternion.Euler(0f, 0f, 0f);
+        
+        if (isInTopDownMode && (Mathf.Abs(inputX) > 0.1f || Mathf.Abs(inputY) > 0.1f))
+        {
+            if (Mathf.Abs(inputX) > 0.1f)
+            {
+                if (inputX < 0f) playerModel.transform.rotation = Quaternion.Euler(0f, flip, 0f);
+                else if (inputX > 0f) playerModel.transform.rotation = Quaternion.Euler(0f, 0f, 0f);
+            }
+        }
+        else if (!isInTopDownMode)
+        {
+            if (inputX < 0f) playerModel.transform.rotation = Quaternion.Euler(0f, flip, 0f);
+            else if (inputX > 0f) playerModel.transform.rotation = Quaternion.Euler(0f, 0f, 0f);
+        }
     }
 
     private Vector2 GetFootPosition()
@@ -133,6 +187,8 @@ public class PlayerMoveController : MonoBehaviour
     
     private bool IsGroundedImmediately()
     {
+        if (isInTopDownMode) return false;
+        
         var footPos = GetFootPosition();
         var count = Physics2D.OverlapCircle(footPos, groundCheckRadius, groundCheckFilter, groundHits);
 
@@ -157,6 +213,8 @@ public class PlayerMoveController : MonoBehaviour
 
     private void TryConsumeJump()
     {
+        if (isInTopDownMode) return;
+        
         bool withinBuffer = (Time.time - lastJumpPressedTime) <= jumpBufferTime;
         if (!withinBuffer) return;
 
@@ -185,6 +243,8 @@ public class PlayerMoveController : MonoBehaviour
 
     private void ApplyVariableJumpCut()
     {
+        if (isInTopDownMode) return;
+        
         if (!Input.GetKeyUp(KeyCode.Space)) return;
 
         float worldG = Physics2D.gravity.y * rb.gravityScale;
@@ -197,7 +257,8 @@ public class PlayerMoveController : MonoBehaviour
     
     private void OnGravityChanged(float newGravityScale)
     {
-        if (this == null || rb == null) return;
+        if (this == null || rb == null || isInTopDownMode) return;
+        
         rb.gravityScale = newGravityScale;
         if (sprite)
         {
@@ -221,7 +282,7 @@ public class PlayerMoveController : MonoBehaviour
         if (rrb)
         {
             rrb.linearVelocity = Vector2.zero;
-            rrb.gravityScale = rb.gravityScale;
+            rrb.gravityScale = isInTopDownMode ? 0f : rb.gravityScale;
         }
     }
 
@@ -283,7 +344,7 @@ public class PlayerMoveController : MonoBehaviour
 
     private void OnDrawGizmosSelected()
     {
-        if (groundCheckPoint == null) return;
+        if (groundCheckPoint == null || isInTopDownMode) return;
 
         Vector2 foot = GetFootPosition();
         Gizmos.color = Color.yellow;
@@ -300,6 +361,7 @@ public class PlayerMoveController : MonoBehaviour
         GUILayout.Label($"Jumps: {jumpsUsed}/{maxJumps}");
         GUILayout.Label($"Velocity: {rb.linearVelocity}");
         GUILayout.Label($"GravityScale: {rb.gravityScale} | WorldG: {(Physics2D.gravity.y * rb.gravityScale):F2}");
+        GUILayout.Label($"Top-Down Mode: {isInTopDownMode}");
         GUILayout.EndVertical();
     }
 }
