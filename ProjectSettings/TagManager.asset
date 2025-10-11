@@ -13,6 +13,7 @@ TagManager:
   - Wall
   - EndPoint
   - EnemyProjectile
+  - Hole
   layers:
   - Default
   - TransparentFX
@@ -47,6 +48,9 @@ TagManager:
   - 
   - 
   m_SortingLayers:
+  - name: Background
+    uniqueID: 635883857
+    locked: 0
   - name: Default
     uniqueID: 0
     locked: 0
