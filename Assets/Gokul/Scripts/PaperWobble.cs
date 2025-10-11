@@ -6,7 +6,7 @@ public class PaperWobble : MonoBehaviour
     [Header("Flutter")]
     [SerializeField] float lateralAmplitude = 1.2f;   // sideways wiggle force
     [SerializeField] float flutterHz = 6f;            // wiggle frequency
-    [SerializeField] float tumbleTorque = 0.07f;      // small torque (N·m)
+    [SerializeField] float tumbleTorque = 0.07f;      // small torque (Nï¿½m)
 
     Rigidbody2D rb;
     float phase;
@@ -16,12 +16,12 @@ public class PaperWobble : MonoBehaviour
         rb = GetComponent<Rigidbody2D>();
         phase = Random.value * 10f;                   // desync bullets a bit
         rb.gravityScale = 0f;                         // keep same as your bullets
-        rb.angularDrag = 0.5f;
+        rb.angularDamping = 0.5f;
     }
 
     void FixedUpdate()
     {
-        var v = rb.velocity;
+        var v = rb.linearVelocity;
         if (v.sqrMagnitude < 0.001f) return;
 
         // side-to-side flutter (perpendicular to velocity)
