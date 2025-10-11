@@ -12,6 +12,7 @@ TagManager:
   - hazard
   - Wall
   - EndPoint
+  - EnemyProjectile
   - Hole
   layers:
   - Default
@@ -22,7 +23,7 @@ TagManager:
   - UI
   - Player
   - Rock
-  - 
+  - EnemyProjectile
   - 
   - 
   - 

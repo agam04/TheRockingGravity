@@ -30,8 +30,6 @@ public class EnemyController : MonoBehaviour
     private Vector3 startPosition;
     private Vector3 targetPosition;
 
-    private float lastDamageTime = 0f;
-    private float damageInterval = 1f;
     private bool isDead = false;
 
     [SerializeField] private float directionChangeCooldown = 0.1f;
