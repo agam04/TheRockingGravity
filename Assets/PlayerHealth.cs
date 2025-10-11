@@ -1,10 +1,15 @@
 using UnityEngine;
+using System;
 
 public class PlayerHealth : MonoBehaviour
 {
     [Header("Health Settings")]
     public float maxHealth = 100f;
     public float currentHealth;
+    
+    // Add event for when player dies
+    public static event Action OnPlayerDeathEvent;
+    public event Action OnDeath;
     
     private SpriteRenderer spriteRenderer;
     
@@ -44,6 +49,17 @@ public class PlayerHealth : MonoBehaviour
     public void Die()
     {
         Debug.Log("Player died! Restarting level...");
+        
+        // Trigger death events before reloading scene
+        OnPlayerDeathEvent?.Invoke();
+        OnDeath?.Invoke();
+        
+        // Force exit top-down mode if we're in it
+        if (GravityManager.Instance != null)
+        {
+            GravityManager.Instance.ForceExitTopDownMode();
+        }
+        
         UnityEngine.SceneManagement.SceneManager.LoadScene(UnityEngine.SceneManagement.SceneManager.GetActiveScene().name);
     }
 }
