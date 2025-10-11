@@ -14173,6 +14173,7 @@ MonoBehaviour:
     initialized: 0
   flip: 180
   groundCheckPoint: {fileID: 0}
+  isInHole: 0
 --- !u!114 &1811529051
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -17261,11 +17262,11 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 5945122499103131839, guid: 11286e804fa89764ea8eda0bab8d21f9, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -12.921707
+      value: -14.24
       objectReference: {fileID: 0}
     - target: {fileID: 5945122499103131839, guid: 11286e804fa89764ea8eda0bab8d21f9, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 4.2
+      value: 7.69
       objectReference: {fileID: 0}
     - target: {fileID: 5945122499103131839, guid: 11286e804fa89764ea8eda0bab8d21f9, type: 3}
       propertyPath: m_LocalPosition.z
