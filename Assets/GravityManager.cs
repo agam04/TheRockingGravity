@@ -75,6 +75,13 @@ public class GravityManager : MonoBehaviour
     
     private void ToggleTopDownMode()
     {
+        PlayerMoveController player = FindObjectOfType<PlayerMoveController>();
+        if (player != null && player.isInHole)
+        {
+            Debug.Log("Cannot toggle top-down mode while player is in a hole!");
+            return;
+        }
+        
         isTopDownMode = !isTopDownMode;
         
         if (isTopDownMode)

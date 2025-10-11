@@ -19,6 +19,7 @@ public class PlayerMoveController : MonoBehaviour
 
     [SerializeField] private SpriteRenderer sprite;
     [SerializeField] private GameObject playerModel;
+    [SerializeField] private GameObject topDownModel;
     [SerializeField] private GameObject rockPrefab;
     [SerializeField] private Transform rockSpawnPoint;
     [SerializeField] private float placeOffset = 0.6f;
@@ -41,6 +42,10 @@ public class PlayerMoveController : MonoBehaviour
 
     private bool isInTopDownMode = false;
     private PlayerHealth playerHealth;
+    
+    // Track if player is inside a hole
+    public bool isInHole = false;
+    private int holeTriggerCount = 0;
 
     private void Awake()
     {
@@ -61,6 +66,8 @@ public class PlayerMoveController : MonoBehaviour
         groundCheckFilter = new ContactFilter2D();
         groundCheckFilter.SetLayerMask(groundMask);
         groundCheckFilter.useTriggers = includeTriggerAsGround;
+
+		topDownModel.SetActive(false);
     }
 
     private void LoadSavePoint()
@@ -111,6 +118,8 @@ public class PlayerMoveController : MonoBehaviour
         // Reset player state
         isInTopDownMode = false;
         jumpsUsed = 0;
+        isInHole = false;
+        holeTriggerCount = 0;
     
         // Ensure gravity is properly set
         if (rb != null)
@@ -123,6 +132,15 @@ public class PlayerMoveController : MonoBehaviour
 
     private void OnTopDownModeChanged(bool topDownEnabled)
     {
+        // Prevent switching to top-down mode if player is in a hole
+        if (topDownEnabled && isInHole)
+        {
+            Debug.Log("Cannot switch to top-down mode while inside a hole!");
+            return;
+        }
+        
+		playerModel.SetActive(!topDownEnabled);
+		topDownModel.SetActive(topDownEnabled);
         isInTopDownMode = topDownEnabled;
         
         if (topDownEnabled)
@@ -172,9 +190,31 @@ public class PlayerMoveController : MonoBehaviour
 
     private void OnTriggerEnter2D(Collider2D other)
     {
-        if (isInTopDownMode && other.CompareTag("Hole"))
+        if (other.CompareTag("Hole"))
         {
-            DieFromFallingInHole();
+            holeTriggerCount++;
+            isInHole = true;
+            
+            if (isInTopDownMode)
+            {
+                DieFromFallingInHole();
+            }
+        }
+    }
+
+    private void OnTriggerExit2D(Collider2D other)
+    {
+        if (other.CompareTag("Hole"))
+        {
+            holeTriggerCount--;
+            
+            // Only set isInHole to false when completely out of all hole triggers
+            if (holeTriggerCount <= 0)
+            {
+                holeTriggerCount = 0;
+                isInHole = false;
+                Debug.Log("Player exited hole");
+            }
         }
     }
 
@@ -225,20 +265,13 @@ public class PlayerMoveController : MonoBehaviour
     private void HandleFacing()
     {
         if (!sprite) return;
-        
-        if (isInTopDownMode && (Mathf.Abs(inputX) > 0.1f || Mathf.Abs(inputY) > 0.1f))
-        {
-            if (Mathf.Abs(inputX) > 0.1f)
-            {
-                if (inputX < 0f) playerModel.transform.rotation = Quaternion.Euler(0f, flip, 0f);
-                else if (inputX > 0f) playerModel.transform.rotation = Quaternion.Euler(0f, 0f, 0f);
-            }
-        }
-        else if (!isInTopDownMode)
-        {
-            if (inputX < 0f) playerModel.transform.rotation = Quaternion.Euler(0f, flip, 0f);
-            else if (inputX > 0f) playerModel.transform.rotation = Quaternion.Euler(0f, 0f, 0f);
-        }
+    
+        if (inputX < 0f) transform.rotation = Quaternion.Euler(0f, flip, 0f);
+        else if (inputX > 0f) transform.rotation = Quaternion.Euler(0f, 0f, 0f);
+		if (isInTopDownMode) {
+			if (inputY < 0f) transform.rotation = Quaternion.Euler(0f, 0f,-flip/2);
+        	else if (inputY > 0f) transform.rotation = Quaternion.Euler(0f, 0f, flip/2);
+		}
     }
 
     private Vector2 GetFootPosition()
@@ -426,6 +459,7 @@ public class PlayerMoveController : MonoBehaviour
         GUILayout.Label($"Velocity: {rb.linearVelocity}");
         GUILayout.Label($"GravityScale: {rb.gravityScale} | WorldG: {(Physics2D.gravity.y * rb.gravityScale):F2}");
         GUILayout.Label($"Top-Down Mode: {isInTopDownMode}");
+        GUILayout.Label($"In Hole: {isInHole} (Triggers: {holeTriggerCount})");
         GUILayout.EndVertical();
     }
 }
