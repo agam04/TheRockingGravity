@@ -30,6 +30,10 @@ public class PlayerMoveController : MonoBehaviour
     [SerializeField, Min(0f)] private float releaseLerpSpeed = 20f;
     [SerializeField] private List<KeyUI> keyUIMap = new List<KeyUI>();
 
+    [SerializeField] private RockShieldController shield;   // drag RockShield child here
+    [SerializeField] private UnityEngine.UI.Image eCooldownFill; // drag E-button CooldownFill here
+    [SerializeField] private UnityEngine.UI.Button eButton;
+
     private Rigidbody2D rb;
     private float inputX;
     private float lastJumpPressedTime = -999f;
@@ -242,6 +246,7 @@ public class PlayerMoveController : MonoBehaviour
 
     private void HandleKeyUIHighlights()
     {
+        // Track pressed keys
         foreach (var e in keyUIMap)
         {
             if (e == null || e.graphic == null || e.keys == null) continue;
@@ -252,6 +257,20 @@ public class PlayerMoveController : MonoBehaviour
                 e.activePresses = 0;
                 e.initialized = true;
             }
+
+            bool isE = false;
+            foreach (var k in e.keys)
+            {
+                if (k == KeyCode.E) { isE = true; break; }
+            }
+
+            // Skip shield highlight if not ready
+            if (isE && shield && (shield.IsActive || shield.IsOnCooldown))
+            {
+                e.activePresses = 0;
+                continue;
+            }
+
             foreach (KeyCode kc in e.keys)
             {
                 if (Input.GetKeyDown(kc)) e.activePresses++;
@@ -259,13 +278,22 @@ public class PlayerMoveController : MonoBehaviour
             }
         }
 
+        // Apply visuals
         foreach (var e in keyUIMap)
         {
             if (e == null || e.graphic == null) continue;
 
             bool pressed = e.activePresses > 0;
-            Color targetColor = pressed ? ((e.pressColor.a > 0f) ? e.pressColor : defaultPressColor) : e.originalColor;
-            float scaleMul = pressed ? ((e.pressScale > 0f) ? e.pressScale : defaultPressScale) : 1f;
+            Color targetColor =
+                pressed
+                    ? ((e.pressColor.a > 0f) ? e.pressColor : defaultPressColor)
+                    : e.originalColor;
+
+            float scaleMul =
+                pressed
+                    ? ((e.pressScale > 0f) ? e.pressScale : defaultPressScale)
+                    : 1f;
+
             Vector3 targetScale = e.originalScale * scaleMul;
 
             if (pressed)
@@ -275,10 +303,35 @@ public class PlayerMoveController : MonoBehaviour
             }
             else
             {
-                e.graphic.color = Color.Lerp(e.graphic.color, targetColor, Time.unscaledDeltaTime * releaseLerpSpeed);
-                e.graphic.rectTransform.localScale = Vector3.Lerp(e.graphic.rectTransform.localScale, targetScale, Time.unscaledDeltaTime * releaseLerpSpeed);
+                e.graphic.color = Color.Lerp(
+                    e.graphic.color,
+                    targetColor,
+                    Time.unscaledDeltaTime * releaseLerpSpeed
+                );
+                e.graphic.rectTransform.localScale = Vector3.Lerp(
+                    e.graphic.rectTransform.localScale,
+                    targetScale,
+                    Time.unscaledDeltaTime * releaseLerpSpeed
+                );
             }
         }
+
+        if (shield && eCooldownFill)
+        {
+            float fill = 0f;
+            if (shield.IsActive)
+                fill = shield.ActiveRemaining01;
+            else if (shield.IsOnCooldown)
+                fill = shield.CooldownRemaining01;
+
+            eCooldownFill.fillAmount = fill;
+            eCooldownFill.enabled = fill > 0.001f;
+            eCooldownFill.raycastTarget = false;
+        }
+
+        // Optionally disable the E button
+        if (eButton && shield)
+            eButton.interactable = (!shield.IsActive && !shield.IsOnCooldown);
     }
 
     private void OnDrawGizmosSelected()

@@ -1,60 +1,73 @@
-using System.Diagnostics;
 using UnityEngine;
 
+public static class GameTags
+{
+    public const string Player = "Player";
+    public const string Wall = "Wall";
+    public const string Ground = "Ground";
+    public const string Rock = "Rock";
+    public const string Shield = "Shield";
+}
+
+[RequireComponent(typeof(Rigidbody2D), typeof(Collider2D))]
 public class BulletProjectile : MonoBehaviour
 {
     [Header("Tuning")]
     [SerializeField] float speed = 12f;
     [SerializeField] float lifeTime = 3f;
 
-    [Header("What can this hit?")]
-    [SerializeField] LayerMask hitLayers; // e.g., Player | Ground
-
-    Rigidbody2D _rb;
+    Rigidbody2D rb;
 
     void Awake()
     {
-        _rb = GetComponent<Rigidbody2D>();
-        _rb.gravityScale = 0f;
-        _rb.collisionDetectionMode = CollisionDetectionMode2D.Continuous;
+        rb = GetComponent<Rigidbody2D>();
+        rb.gravityScale = 0f;
+        rb.collisionDetectionMode = CollisionDetectionMode2D.Continuous;
+        rb.interpolation = RigidbodyInterpolation2D.Interpolate;
 
         var col = GetComponent<Collider2D>();
-        if (col) col.isTrigger = true;
-
+        if (col) col.isTrigger = false;  // PHYSICAL collision
         Destroy(gameObject, lifeTime);
     }
 
-    // Call immediately after Instantiate
+    // Launch immediately after Instantiate
     public void Launch(Vector2 direction, float speedOverride = -1f)
     {
         if (speedOverride > 0f) speed = speedOverride;
-        _rb.linearVelocity = direction.normalized * speed;
+        rb.linearVelocity = direction.normalized * speed;
         transform.right = direction; // purely visual
     }
 
-    void OnTriggerEnter2D(Collider2D other)
+    void OnCollisionEnter2D(Collision2D collision)
     {
-        bool isPlayerTag = other.CompareTag("Player");
+        GameObject other = collision.gameObject;
 
-        if (isPlayerTag)
+        // --- Player ---
+        if (other.CompareTag(GameTags.Player))
         {
-            // TODO: damage here if you want, then destroy:
-            PlayerHealth hp = other.gameObject.GetComponent<PlayerHealth>();
-            if (hp)
-            {
-                hp.Die();
-            }
+            if (other.TryGetComponent<PlayerHealth>(out var hp))
+                hp.Die(); // instant death for now
+            Destroy(gameObject);
             return;
         }
 
-        // Only react to selected layers
-        if (((1 << other.gameObject.layer) & hitLayers) == 0) return;
+        // --- Ground / Wall / Rock ---
+        if (other.CompareTag(GameTags.Ground) || other.CompareTag(GameTags.Wall) || other.CompareTag(GameTags.Rock))
+        {
+            Destroy(gameObject);
+            return;
+        }
 
-        // TODO: Call your damage code here if needed
-        // if (other.TryGetComponent<PlayerHealth>(out var hp)) hp.Die(); // or TakeDamage
+        // --- Shield ---
+        if (other.CompareTag(GameTags.Shield))
+        {
+            if (other.TryGetComponent<RockShieldController>(out var shield))
+                shield.RegisterProjectileHit();
+            Destroy(gameObject);
+            return;
+        }
 
+        // Everything else (fallback)
         Destroy(gameObject);
     }
-
-    public void SetHitLayers(LayerMask mask) => hitLayers = mask;
 }

@@ -2,22 +2,20 @@ using UnityEngine;
 
 public class Gun2D : MonoBehaviour
 {
-    [Header("Refs")]
+    [Header("References")]
     [SerializeField] Transform firePoint;
     [SerializeField] BulletProjectile bulletPrefab;
 
-    [Header("Firing")]
+    [Header("Firing Settings")]
     [SerializeField] bool autoFire = true;
     [SerializeField, Min(0.05f)] float fireInterval = 0.7f;
     [SerializeField] float bulletSpeed = 12f;
-
-    [Header("Collision")]
-    [SerializeField] LayerMask bulletHitLayers;
 
     float _timer;
 
     void Reset()
     {
+        // Auto-detect FirePoint child
         var fp = transform.Find("FirePoint");
         if (fp) firePoint = fp;
     }
@@ -34,22 +32,26 @@ public class Gun2D : MonoBehaviour
         }
     }
 
-    // Shoots in the gun's local +X direction
+    /// <summary>
+    /// Fires a bullet in the gun's local +X direction.
+    /// </summary>
     public void FireForward()
     {
         if (!firePoint || !bulletPrefab) return;
 
-        var bullet = Instantiate(bulletPrefab, firePoint.position, Quaternion.identity);
-        bullet.SetHitLayers(bulletHitLayers);
-        bullet.Launch(firePoint.right, bulletSpeed);
-    }
+        Vector3 spawnPos = firePoint.position + firePoint.right * 0.3f;
+        var bullet = Instantiate(bulletPrefab, spawnPos, Quaternion.identity);
 
-    // Optional: aim at a world position
-    public void FireTowards(Vector2 worldTarget)
-    {
-        Vector2 dir = (worldTarget - (Vector2)firePoint.position).normalized;
-        var bullet = Instantiate(bulletPrefab, firePoint.position, Quaternion.identity);
-        bullet.SetHitLayers(bulletHitLayers);
-        bullet.Launch(dir, bulletSpeed);
+        // Ignore all colliders on the shooter
+        Collider2D[] shooterCols = GetComponentsInChildren<Collider2D>();
+        Collider2D bulletCol = bullet.GetComponent<Collider2D>();
+        if (bulletCol)
+        {
+            foreach (var col in shooterCols)
+                Physics2D.IgnoreCollision(bulletCol, col, true);
+        }
+
+        bullet.Launch(firePoint.right, bulletSpeed);
+
     }
 }
