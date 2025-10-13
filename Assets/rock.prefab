@@ -13,6 +13,7 @@ GameObject:
   - component: {fileID: 4736014561569201310}
   - component: {fileID: 5654671013779021180}
   - component: {fileID: 7355776238765458393}
+  - component: {fileID: 941971514779862976}
   m_Layer: 7
   m_Name: rock
   m_TagString: Rock
@@ -172,3 +173,25 @@ MonoBehaviour:
   minVelocity: 8
   normalColor: {r: 0.4056604, g: 0.4056604, b: 0.4056604, a: 1}
   attackColor: {r: 1, g: 0.6901961, b: 0, a: 1}
+--- !u!114 &941971514779862976
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3730177365580374206}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a9daf2edc6921405bbe338f86f74e624, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RockArmsZombie
+  armingDelay: 10
+  neutralizingTags:
+  - Spike
+  - Enemy
+  zombieDamage: 15
+  zombieSpeed: 3
+  zombieMaxSpeed: 3
+  zombieAcceleration: 3
+  zombieSpinSpeed: 360
+  zombieTint: {r: 0, g: 0.024170876, b: 1, a: 1}
