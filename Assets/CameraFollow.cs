@@ -31,7 +31,7 @@ public class CameraFollow : MonoBehaviour
         // Debug info
         if (showDebugInfo)
         {
-            Debug.Log($"Player pos: {player.position}, Desired pos: {desiredPosition}");
+            //Debug.Log($"Player pos: {player.position}, Desired pos: {desiredPosition}");
         }
         
         // Optional boundaries
@@ -58,7 +58,7 @@ public class CameraFollow : MonoBehaviour
         // Debug current positions
         if (showDebugInfo)
         {
-            Debug.Log($"Camera pos: {transform.position}");
+            //Debug.Log($"Camera pos: {transform.position}");
         }
     }
     
