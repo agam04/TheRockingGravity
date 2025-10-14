@@ -9576,6 +9576,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 65d78b16ac3c5f748a83a1d4626ed562, type: 3}
   m_Name: 
   m_EditorClassIdentifier: '::'
+  levelName: Level 1
+  showRotationEffect: 1
+  rotationSpeed: 100
   endingCanvas: {fileID: 1994001621}
 --- !u!58 &1172468651
 CircleCollider2D:
@@ -14188,6 +14191,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PlayerHealth
   maxHealth: 100
   currentHealth: 3
+  healthBar: {fileID: 0}
 --- !u!70 &1811529052
 CapsuleCollider2D:
   m_ObjectHideFlags: 0
