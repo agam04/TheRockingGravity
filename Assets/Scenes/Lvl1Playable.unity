@@ -2768,11 +2768,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4278337046905803692, guid: 1697e71ac93908346b502345389c0fa3, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 160.99
+      value: 149.08
       objectReference: {fileID: 0}
     - target: {fileID: 4278337046905803692, guid: 1697e71ac93908346b502345389c0fa3, type: 3}
       propertyPath: m_LocalPosition.y
-      value: -108.63
+      value: -100.45
       objectReference: {fileID: 0}
     - target: {fileID: 4278337046905803692, guid: 1697e71ac93908346b502345389c0fa3, type: 3}
       propertyPath: m_LocalPosition.z
@@ -7914,9 +7914,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 65d78b16ac3c5f748a83a1d4626ed562, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EndPoint
-  levelName: Level 1
-  showRotationEffect: 1
-  rotationSpeed: 100
   endingCanvas: {fileID: 0}
 --- !u!58 &489779928
 CircleCollider2D:
@@ -11411,6 +11408,11 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 61eeb44be6a0a094d88af3d5d5ab466d, type: 3}
+--- !u!4 &740040577 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 4886929453325972685, guid: a1f60ed72170c3d42ab3a2d1dfe37dee, type: 3}
+  m_PrefabInstance: {fileID: 1856793395}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &742086738
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -28517,6 +28519,7 @@ Transform:
   - {fileID: 1658519938}
   - {fileID: 2089578572}
   - {fileID: 359878216}
+  - {fileID: 740040577}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!50 &1811529049
@@ -29147,6 +29150,63 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1849031509}
   m_CullTransparentMesh: 1
+--- !u!1001 &1856793395
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 1811529047}
+    m_Modifications:
+    - target: {fileID: 4886929453325972685, guid: a1f60ed72170c3d42ab3a2d1dfe37dee, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0.92
+      objectReference: {fileID: 0}
+    - target: {fileID: 4886929453325972685, guid: a1f60ed72170c3d42ab3a2d1dfe37dee, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0.04
+      objectReference: {fileID: 0}
+    - target: {fileID: 4886929453325972685, guid: a1f60ed72170c3d42ab3a2d1dfe37dee, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4886929453325972685, guid: a1f60ed72170c3d42ab3a2d1dfe37dee, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 4886929453325972685, guid: a1f60ed72170c3d42ab3a2d1dfe37dee, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4886929453325972685, guid: a1f60ed72170c3d42ab3a2d1dfe37dee, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4886929453325972685, guid: a1f60ed72170c3d42ab3a2d1dfe37dee, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4886929453325972685, guid: a1f60ed72170c3d42ab3a2d1dfe37dee, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4886929453325972685, guid: a1f60ed72170c3d42ab3a2d1dfe37dee, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4886929453325972685, guid: a1f60ed72170c3d42ab3a2d1dfe37dee, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8827890621017753086, guid: a1f60ed72170c3d42ab3a2d1dfe37dee, type: 3}
+      propertyPath: m_Name
+      value: Rock Shield
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: a1f60ed72170c3d42ab3a2d1dfe37dee, type: 3}
 --- !u!1 &1860437745
 GameObject:
   m_ObjectHideFlags: 0
@@ -32434,9 +32494,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 65d78b16ac3c5f748a83a1d4626ed562, type: 3}
   m_Name: 
   m_EditorClassIdentifier: '::'
-  levelName: Level 1
-  showRotationEffect: 1
-  rotationSpeed: 100
   endingCanvas: {fileID: 0}
 --- !u!58 &2030124293
 CircleCollider2D:
