@@ -107,19 +107,19 @@ Rigidbody2D:
   m_UseFullKinematicContacts: 0
   m_UseAutoMass: 0
   m_Mass: 10
-  m_LinearDamping: 0
+  m_LinearDamping: 0.7
   m_AngularDamping: 0.05
-  m_GravityScale: 1
-  m_Material: {fileID: 0}
+  m_GravityScale: 0
+  m_Material: {fileID: 6200000, guid: f8f68ca7913bc43719601f8dd40c754d, type: 2}
   m_IncludeLayers:
     serializedVersion: 2
     m_Bits: 0
   m_ExcludeLayers:
     serializedVersion: 2
     m_Bits: 0
-  m_Interpolate: 0
+  m_Interpolate: 1
   m_SleepingMode: 1
-  m_CollisionDetection: 0
+  m_CollisionDetection: 1
   m_Constraints: 0
 --- !u!58 &5654671013779021180
 CircleCollider2D:
@@ -185,13 +185,27 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a9daf2edc6921405bbe338f86f74e624, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::RockArmsZombie
-  armingDelay: 10
+  armingDelay: 5
   neutralizingTags:
   - Spike
   - Enemy
   zombieDamage: 15
   zombieSpeed: 3
-  zombieMaxSpeed: 3
-  zombieAcceleration: 3
-  zombieSpinSpeed: 360
-  zombieTint: {r: 0, g: 0.024170876, b: 1, a: 1}
+  zombieMaxSpeed: 4
+  zombieAcceleration: 14
+  zombieSpinSpeed: 0
+  zombieTint: {r: 1, g: 0, b: 0.101475716, a: 1}
+  groundMask:
+    serializedVersion: 2
+    m_Bits: 8
+  groundStickDistance: 0.02
+  probeRadius: 0.42
+  probeDistance: 1.2
+  snapStrength: 80
+  alignTorque: 0
+  eyeColor: {r: 0.16470589, g: 0.16470589, b: 0.16470589, a: 1}
+  eyeLengthRatio: 0.45
+  eyeWidthRatio: 0.1
+  eyeOffsetXRatio: 0.525
+  eyeOffsetYRatio: 0.449
+  eyeAngle: -25
