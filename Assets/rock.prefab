@@ -107,19 +107,19 @@ Rigidbody2D:
   m_UseFullKinematicContacts: 0
   m_UseAutoMass: 0
   m_Mass: 10
-  m_LinearDamping: 0.7
+  m_LinearDamping: 0
   m_AngularDamping: 0.05
-  m_GravityScale: 0
-  m_Material: {fileID: 6200000, guid: f8f68ca7913bc43719601f8dd40c754d, type: 2}
+  m_GravityScale: 1
+  m_Material: {fileID: 0}
   m_IncludeLayers:
     serializedVersion: 2
     m_Bits: 0
   m_ExcludeLayers:
     serializedVersion: 2
     m_Bits: 0
-  m_Interpolate: 1
+  m_Interpolate: 0
   m_SleepingMode: 1
-  m_CollisionDetection: 1
+  m_CollisionDetection: 0
   m_Constraints: 0
 --- !u!58 &5654671013779021180
 CircleCollider2D:
@@ -185,7 +185,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a9daf2edc6921405bbe338f86f74e624, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::RockArmsZombie
-  armingDelay: 5
+  armingDelay: 10
   neutralizingTags:
   - Spike
   - Enemy

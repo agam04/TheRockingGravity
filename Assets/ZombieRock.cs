@@ -4,22 +4,13 @@ using UnityEngine;
 public class ZombieRock : MonoBehaviour
 {
     [Header("Homing")]
-    public float moveSpeed = 3.5f;
-    public float maxSpeed = 4f;
-    public float acceleration = 14f;
+    public float moveSpeed = 6f;
+    public float maxSpeed = 8f;
+    public float acceleration = 20f;
     public float spinSpeed = 360f;
-
-    [Header("Ground")]
-    public LayerMask groundMask;
-    public float probeRadius = 0.475f;
-    public float probeDistance = 0.9f;
-    public float groundStickDistance = 0.02f;
-    public float snapStrength = 60f;
-    public float alignTorque = 12f;
 
     [Header("Damage")]
     public int damage = 15;
-    public float damageCooldown = 0.4f;
 
     [Header("Force Limits")]
     public float maxNormalTerm = 2.0f;        // 限制吸附推力
@@ -32,14 +23,14 @@ public class ZombieRock : MonoBehaviour
     public float guideProjThreshold = 0.15f;
     public float guideNormalDot = 0.35f;
 
-    // ★ 新增：切向助推，专为“纯竖墙”绕角
+    // ★ 新增：切向助推，专为"纯竖墙"绕角
     public float tangentBoost = 1.0f;
 
     // ★ 新增：角点脱离参数
     public float detachTime = 0.25f;          // 脱离持续时间
-    public float detachProjTiny = 0.08f;      // 认为“几乎无切向需求”的更小阈值
+    public float detachProjTiny = 0.08f;      // 认为"几乎无切向需求"的更小阈值
     public float stuckSpeedEps = 0.05f;       // 视为几乎不动的速度
-    public int   stuckFramesToDetach = 6;     // 连续多少帧“几乎不动”触发脱离
+    public int   stuckFramesToDetach = 6;     // 连续多少帧"几乎不动"触发脱离
     private float detachTimer = 0f;
     private int   stuckCounter = 0;
 
@@ -62,40 +53,38 @@ public class ZombieRock : MonoBehaviour
         var p = GameObject.FindGameObjectWithTag("Player");
         if (p) player = p.transform;
 
-        rb.gravityScale = 0f;
-        rb.interpolation = RigidbodyInterpolation2D.Interpolate;
-
+        // Make sure we can still collide (keep your existing Collider2D).
+        // If your layers block collision with Player, add a small trigger:
         EnsureTriggerForDamage();
     }
 
     void FixedUpdate()
     {
-        if (!player)
-        {
-            var p = GameObject.FindGameObjectWithTag("Player");
-            if (p) player = p.transform; else return;
-        }
+        if (!player || !rb) return;
 
         if (detachTimer > 0f) detachTimer -= Time.fixedDeltaTime; // ★
 
         Vector2 origin = rb.worldCenterOfMass;
+        Vector2 dir = ((Vector2)player.position - rb.position).normalized;
 
-        RaycastHit2D best = new RaycastHit2D();
-        float bestDist = float.PositiveInfinity;
+        // Accelerate toward the player
+        rb.AddForce(dir * acceleration, ForceMode2D.Force);
 
         // 多方向地面/墙体探测
+        RaycastHit2D best = new RaycastHit2D();
+        float bestDist = float.MaxValue;
         for (int i = 0; i < dirs.Length; i++)
         {
-            var h = Physics2D.CircleCast(origin, probeRadius, dirs[i], probeDistance, groundMask);
+            var h = Physics2D.CircleCast(origin, 0.42f, dirs[i], 1.2f, 8);
             if (h && h.distance < bestDist) { best = h; bestDist = h.distance; }
         }
 
-        // 兜底：朝向玩家方向探测
-        if (!best)
-        {
-            Vector2 toP = ((Vector2)player.position - (Vector2)transform.position).normalized;
-            best = Physics2D.CircleCast(origin, probeRadius, toP, probeDistance, groundMask);
-        }
+        // Clamp velocity
+        if (rb.linearVelocity.sqrMagnitude > maxSpeed * maxSpeed)
+            rb.linearVelocity = rb.linearVelocity.normalized * maxSpeed;
+
+        // Nudge base speed (helps if acceleration is low)
+        rb.linearVelocity = Vector2.MoveTowards(rb.linearVelocity, dir * moveSpeed, acceleration * Time.fixedDeltaTime);
 
         Vector2 toPlayer = (Vector2)player.position - (Vector2)transform.position;
         Vector2 toPDir = toPlayer.sqrMagnitude > 0.0001f ? toPlayer.normalized : Vector2.zero;
@@ -110,7 +99,7 @@ public class ZombieRock : MonoBehaviour
             float proj = Vector2.Dot(toPDir, t);
             float dotAgainstN = Vector2.Dot(toPDir, -n);
 
-            bool huggingCorner   = best.distance < groundStickDistance * 0.6f;
+            bool huggingCorner   = best.distance < 0.02f * 0.6f;
             bool tangentialTiny  = Mathf.Abs(proj) < detachProjTiny;
             bool playerOutside   = dotAgainstN > 0.45f;   // 稍微严一点，避免误判
 
@@ -156,14 +145,14 @@ public class ZombieRock : MonoBehaviour
 
             // 法向 PD 吸附（限幅）
             float vn = Vector2.Dot(rb.linearVelocity, lastNormal);
-            float k = snapStrength * slow;
+            float k = 80f * slow;
             const float c = 8f;
-            float err = groundStickDistance - best.distance;
+            float err = 0.02f - best.distance;
             float normalTerm = Mathf.Clamp(k * err - c * vn, -maxNormalTerm, maxNormalTerm);
 
             Vector2 desiredVel = t * targetV + lastNormal * normalTerm;
 
-            // ★ 在“切向小 & 玩家在外侧”时，既注入朝玩家引导，也给一点切向助推，帮它绕过纯竖墙
+            // ★ 在"切向小 & 玩家在外侧"时，既注入朝玩家引导，也给一点切向助推，帮它绕过纯竖墙
             if (Mathf.Abs(proj) < guideProjThreshold && Vector2.Dot(toPDir, -lastNormal) > guideNormalDot)
             {
                 desiredVel += toPDir * guideStrength;
@@ -173,7 +162,7 @@ public class ZombieRock : MonoBehaviour
             }
 
             // 轻微解穿透
-            float minClear = groundStickDistance * 0.5f;
+            float minClear = 0.02f * 0.5f;
             if (best.distance < minClear)
                 rb.position += lastNormal * (minClear - best.distance);
 
@@ -182,10 +171,10 @@ public class ZombieRock : MonoBehaviour
             rb.linearVelocity = Vector2.ClampMagnitude(nextVel, Mathf.Max(maxSpeed, 0.01f));
 
             // 视觉旋转
-            if (alignTorque > 0f)
+            if (0f > 0f)
             {
                 float dirSign = Mathf.Sign(targetV == 0 ? proj : targetV);
-                rb.AddTorque(-dirSign * alignTorque, ForceMode2D.Force);
+                rb.AddTorque(-dirSign * 0f, ForceMode2D.Force);
             }
             transform.Rotate(0f, 0f, spinSpeed * Time.fixedDeltaTime);
         }
@@ -202,9 +191,12 @@ public class ZombieRock : MonoBehaviour
         touchingNonGround = false;
     }
 
+    // Deal damage on collision (if using solid collider)
     void OnCollisionEnter2D(Collision2D c)
     {
         if (TryHitPlayer(c.collider)) return;
+
+        // Kill zombie if it hits hazard/enemy
         if (c.collider.CompareTag("Spike") || c.collider.CompareTag("Enemy"))
             Destroy(gameObject);
 
@@ -216,6 +208,7 @@ public class ZombieRock : MonoBehaviour
         if (!IsGround(c.collider.gameObject.layer)) touchingNonGround = true;
     }
 
+    // Deal damage via trigger too (in case you add a trigger child)
     void OnTriggerEnter2D(Collider2D other)
     {
         if (TryHitPlayer(other)) return;
@@ -231,16 +224,15 @@ public class ZombieRock : MonoBehaviour
     bool TryHitPlayer(Component hit)
     {
         if (!hit.CompareTag("Player")) return false;
-        if (Time.time - lastHitTime < damageCooldown) return false;
 
         if (hit.TryGetComponent<PlayerHealth>(out var hp))
             hp.TakeDamage(damage);
 
-        lastHitTime = Time.time;
         Destroy(gameObject);
         return true;
     }
 
+    // Optional: ensure a small trigger exists to guarantee damage
     void EnsureTriggerForDamage()
     {
         float mainRadius = 0.3f;
@@ -257,5 +249,5 @@ public class ZombieRock : MonoBehaviour
         trig.offset = Vector2.zero;
     }
 
-    bool IsGround(int layer) => ((groundMask.value & (1 << layer)) != 0);
+    bool IsGround(int layer) => ((8 & (1 << layer)) != 0);
 }
