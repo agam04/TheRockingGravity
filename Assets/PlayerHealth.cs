@@ -15,6 +15,8 @@ public class PlayerHealth : MonoBehaviour
     
     public static event Action OnPlayerDeathEvent;
     public event Action OnDeath;
+    
+    private Analytics analytics;
 
     void Start()
     {
@@ -28,6 +30,8 @@ public class PlayerHealth : MonoBehaviour
         }
 
         Debug.Log($"Player health initialized: {currentHealth}/{maxHealth}");
+        
+        analytics = FindFirstObjectByType<Analytics>();
     }
 
     public void TakeDamage(float damage)
@@ -64,6 +68,8 @@ public class PlayerHealth : MonoBehaviour
         Debug.Log("Player died! Restarting level...");
         OnPlayerDeathEvent?.Invoke();
         OnDeath?.Invoke();
+        
+        analytics.IncrementNumDeaths();
         
         // Force exit top-down mode if we're in it
         if (GravityManager.Instance != null)
