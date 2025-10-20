@@ -12,8 +12,40 @@ public class ZombieRock : MonoBehaviour
     [Header("Damage")]
     public int damage = 15;
 
-    Rigidbody2D rb;
-    Transform player;
+    [Header("Force Limits")]
+    public float maxNormalTerm = 2.0f;        // 限制吸附推力
+    public float maxDeltaSpeedPerStep = 4.0f; // 限制每帧速度增量
+    public float crowdSlowdown = 0.5f;        // 拥挤降速
+
+    [Header("Unstick / Guidance")]
+    [Tooltip("当切向投影很小时，注入引导速度")]
+    public float guideStrength = 1.4f;
+    public float guideProjThreshold = 0.15f;
+    public float guideNormalDot = 0.35f;
+
+    // ★ 新增：切向助推，专为"纯竖墙"绕角
+    public float tangentBoost = 1.0f;
+
+    // ★ 新增：角点脱离参数
+    public float detachTime = 0.25f;          // 脱离持续时间
+    public float detachProjTiny = 0.08f;      // 认为"几乎无切向需求"的更小阈值
+    public float stuckSpeedEps = 0.05f;       // 视为几乎不动的速度
+    public int   stuckFramesToDetach = 6;     // 连续多少帧"几乎不动"触发脱离
+    private float detachTimer = 0f;
+    private int   stuckCounter = 0;
+
+    private Rigidbody2D rb;
+    private Transform player;
+    private float lastHitTime = -999f;
+    private Vector2 lastNormal = Vector2.up;
+    private bool touchingNonGround = false;
+
+    private static readonly Vector2[] dirs = new Vector2[]
+    {
+        new Vector2(0, -1), new Vector2(0, 1), new Vector2(-1, 0), new Vector2(1, 0),
+        new Vector2(-0.7071f, -0.7071f), new Vector2(0.7071f, -0.7071f),
+        new Vector2(-0.7071f, 0.7071f),  new Vector2(0.7071f, 0.7071f)
+    };
 
     void Awake()
     {
@@ -30,10 +62,22 @@ public class ZombieRock : MonoBehaviour
     {
         if (!player || !rb) return;
 
+        if (detachTimer > 0f) detachTimer -= Time.fixedDeltaTime; // ★
+
+        Vector2 origin = rb.worldCenterOfMass;
         Vector2 dir = ((Vector2)player.position - rb.position).normalized;
 
         // Accelerate toward the player
         rb.AddForce(dir * acceleration, ForceMode2D.Force);
+
+        // 多方向地面/墙体探测
+        RaycastHit2D best = new RaycastHit2D();
+        float bestDist = float.MaxValue;
+        for (int i = 0; i < dirs.Length; i++)
+        {
+            var h = Physics2D.CircleCast(origin, 0.42f, dirs[i], 1.2f, 8);
+            if (h && h.distance < bestDist) { best = h; bestDist = h.distance; }
+        }
 
         // Clamp velocity
         if (rb.linearVelocity.sqrMagnitude > maxSpeed * maxSpeed)
@@ -42,8 +86,109 @@ public class ZombieRock : MonoBehaviour
         // Nudge base speed (helps if acceleration is low)
         rb.linearVelocity = Vector2.MoveTowards(rb.linearVelocity, dir * moveSpeed, acceleration * Time.fixedDeltaTime);
 
-        // Spin (purely visual feel)
-        transform.Rotate(0f, 0f, spinSpeed * Time.fixedDeltaTime);
+        Vector2 toPlayer = (Vector2)player.position - (Vector2)transform.position;
+        Vector2 toPDir = toPlayer.sqrMagnitude > 0.0001f ? toPlayer.normalized : Vector2.zero;
+
+        // —— 脱离判定：贴角 & 切向几乎为零 & 玩家在法线外侧，或连续卡住 —— ★
+        bool requestDetach = false;
+
+        if (best)
+        {
+            Vector2 n = best.normal.normalized;
+            Vector2 t = new Vector2(-n.y, n.x).normalized;
+            float proj = Vector2.Dot(toPDir, t);
+            float dotAgainstN = Vector2.Dot(toPDir, -n);
+
+            bool huggingCorner   = best.distance < 0.02f * 0.6f;
+            bool tangentialTiny  = Mathf.Abs(proj) < detachProjTiny;
+            bool playerOutside   = dotAgainstN > 0.45f;   // 稍微严一点，避免误判
+
+            if (huggingCorner && tangentialTiny && playerOutside)
+                requestDetach = true;
+
+            // 速度很小的持续卡住也触发
+            if (rb.linearVelocity.sqrMagnitude < stuckSpeedEps * stuckSpeedEps) stuckCounter++;
+            else stuckCounter = 0;
+            if (stuckCounter >= stuckFramesToDetach) { requestDetach = true; stuckCounter = 0; }
+
+            if (requestDetach) detachTimer = Mathf.Max(detachTimer, detachTime);
+
+            // 已处于脱离期：直接走空中逻辑
+            if (detachTimer > 0f)
+            {
+                Vector2 desiredVel_air = toPDir * moveSpeed;
+                Vector2 nextVel_air = Vector2.MoveTowards(rb.linearVelocity, desiredVel_air, maxDeltaSpeedPerStep);
+                rb.linearVelocity = Vector2.ClampMagnitude(nextVel_air, Mathf.Max(maxSpeed, 0.01f));
+                transform.Rotate(0f, 0f, spinSpeed * Time.fixedDeltaTime);
+                touchingNonGround = false;
+                return;
+            }
+        }
+
+        if (best)
+        {
+            // 平滑法线
+            Vector2 n = best.normal.normalized;
+            lastNormal = Vector2.Lerp(lastNormal, n, 0.6f).normalized;
+
+            // 切线方向
+            Vector2 t = new Vector2(-lastNormal.y, lastNormal.x).normalized;
+
+            // 与非地面接触时放慢
+            float slow = touchingNonGround ? crowdSlowdown : 1f;
+
+            // 切向目标速度
+            float proj = Vector2.Dot(toPDir, t); // [-1,1]
+            float desiredV = proj * maxSpeed;
+            float vt = Vector2.Dot(rb.linearVelocity, t);
+            float targetV = Mathf.MoveTowards(vt, desiredV, (acceleration * slow) * Time.fixedDeltaTime);
+
+            // 法向 PD 吸附（限幅）
+            float vn = Vector2.Dot(rb.linearVelocity, lastNormal);
+            float k = 80f * slow;
+            const float c = 8f;
+            float err = 0.02f - best.distance;
+            float normalTerm = Mathf.Clamp(k * err - c * vn, -maxNormalTerm, maxNormalTerm);
+
+            Vector2 desiredVel = t * targetV + lastNormal * normalTerm;
+
+            // ★ 在"切向小 & 玩家在外侧"时，既注入朝玩家引导，也给一点切向助推，帮它绕过纯竖墙
+            if (Mathf.Abs(proj) < guideProjThreshold && Vector2.Dot(toPDir, -lastNormal) > guideNormalDot)
+            {
+                desiredVel += toPDir * guideStrength;
+
+                float signAlongT = Mathf.Sign(Vector2.Dot(toPDir, t));
+                desiredVel += t * (tangentBoost * signAlongT);
+            }
+
+            // 轻微解穿透
+            float minClear = 0.02f * 0.5f;
+            if (best.distance < minClear)
+                rb.position += lastNormal * (minClear - best.distance);
+
+            // 限加速 + 限速
+            Vector2 nextVel = Vector2.MoveTowards(rb.linearVelocity, desiredVel, maxDeltaSpeedPerStep);
+            rb.linearVelocity = Vector2.ClampMagnitude(nextVel, Mathf.Max(maxSpeed, 0.01f));
+
+            // 视觉旋转
+            if (0f > 0f)
+            {
+                float dirSign = Mathf.Sign(targetV == 0 ? proj : targetV);
+                rb.AddTorque(-dirSign * 0f, ForceMode2D.Force);
+            }
+            transform.Rotate(0f, 0f, spinSpeed * Time.fixedDeltaTime);
+        }
+        else
+        {
+            // 空中：朝玩家
+            Vector2 desiredVel = toPDir * moveSpeed;
+            Vector2 nextVel = Vector2.MoveTowards(rb.linearVelocity, desiredVel, maxDeltaSpeedPerStep);
+            rb.linearVelocity = Vector2.ClampMagnitude(nextVel, Mathf.Max(maxSpeed, 0.01f));
+            transform.Rotate(0f, 0f, spinSpeed * Time.fixedDeltaTime);
+        }
+
+        // 重置拥挤标记
+        touchingNonGround = false;
     }
 
     // Deal damage on collision (if using solid collider)
@@ -54,15 +199,26 @@ public class ZombieRock : MonoBehaviour
         // Kill zombie if it hits hazard/enemy
         if (c.collider.CompareTag("Spike") || c.collider.CompareTag("Enemy"))
             Destroy(gameObject);
+
+        if (!IsGround(c.collider.gameObject.layer)) touchingNonGround = true;
+    }
+
+    void OnCollisionStay2D(Collision2D c)
+    {
+        if (!IsGround(c.collider.gameObject.layer)) touchingNonGround = true;
     }
 
     // Deal damage via trigger too (in case you add a trigger child)
     void OnTriggerEnter2D(Collider2D other)
     {
         if (TryHitPlayer(other)) return;
-
         if (other.CompareTag("Spike") || other.CompareTag("Enemy"))
             Destroy(gameObject);
+    }
+
+    void OnTriggerStay2D(Collider2D other)
+    {
+        TryHitPlayer(other);
     }
 
     bool TryHitPlayer(Component hit)
@@ -79,16 +235,19 @@ public class ZombieRock : MonoBehaviour
     // Optional: ensure a small trigger exists to guarantee damage
     void EnsureTriggerForDamage()
     {
-        // If there is no trigger collider, add a tiny one to register overlaps with the Player
-        bool hasTrigger = false;
-        foreach (var col in GetComponents<Collider2D>())
-            if (col.isTrigger) { hasTrigger = true; break; }
+        float mainRadius = 0.3f;
+        var mainCircle = GetComponent<CircleCollider2D>();
+        if (mainCircle && !mainCircle.isTrigger) mainRadius = mainCircle.radius;
 
-        if (!hasTrigger)
-        {
-            var trig = gameObject.AddComponent<CircleCollider2D>();
-            trig.isTrigger = true;
-            trig.radius = 0.15f;
-        }
+        CircleCollider2D trig = null;
+        foreach (var col in GetComponents<Collider2D>())
+            if (col is CircleCollider2D cc && cc.isTrigger) { trig = cc; break; }
+        if (!trig) { trig = gameObject.AddComponent<CircleCollider2D>(); trig.isTrigger = true; }
+
+        float margin = 0.05f;
+        trig.radius = Mathf.Max(trig.radius, mainRadius + margin);
+        trig.offset = Vector2.zero;
     }
+
+    bool IsGround(int layer) => ((8 & (1 << layer)) != 0);
 }
