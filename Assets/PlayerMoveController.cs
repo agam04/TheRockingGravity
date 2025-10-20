@@ -42,6 +42,8 @@ public class PlayerMoveController : MonoBehaviour
 
     private bool isInTopDownMode = false;
     private PlayerHealth playerHealth;
+
+	private Analytics analytics;
     
     // Track if player is inside a hole
     public bool isInHole = false;
@@ -49,6 +51,7 @@ public class PlayerMoveController : MonoBehaviour
 
     private void Awake()
     {
+		analytics = FindFirstObjectByType<Analytics>();
         rb = GetComponent<Rigidbody2D>();
         if (!sprite) sprite = GetComponentInChildren<SpriteRenderer>();
         
@@ -355,6 +358,8 @@ public class PlayerMoveController : MonoBehaviour
     private void OnGravityChanged(float newGravityScale)
     {
         if (this == null || rb == null || isInTopDownMode) return;
+
+		analytics.IncrementNumSwitches();
         
         rb.gravityScale = newGravityScale;
         if (sprite)
@@ -370,6 +375,8 @@ public class PlayerMoveController : MonoBehaviour
         if (!rockPrefab) return;
         if(Time.timeScale == 0) return;
         if (!Input.GetKeyDown(KeyCode.R)) return;
+
+		analytics.IncrementNumRocks();
         
         Vector3 forward = (sprite && sprite.flipX) ? Vector3.left : Vector3.right;
         Vector3 spawnPos = rockSpawnPoint ? rockSpawnPoint.position : (transform.position + forward * placeOffset);

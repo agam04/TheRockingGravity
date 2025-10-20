@@ -6,11 +6,13 @@ public class EndPoint : MonoBehaviour
     
     
     private GameObject go;
+    private Analytics analytics;
     
     void Start()
     {
         go = this.gameObject;
         endingCanvas.SetActive(false);
+        analytics = FindObjectOfType<Analytics>();
     }
 
     // Update is called once per frame
@@ -25,6 +27,7 @@ public class EndPoint : MonoBehaviour
         {
             endingCanvas.SetActive(true);
             Time.timeScale = 0;
+            analytics.Send();
         }
     }
 }
