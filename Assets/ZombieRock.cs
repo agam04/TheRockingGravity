@@ -3,251 +3,367 @@ using UnityEngine;
 [RequireComponent(typeof(Rigidbody2D), typeof(Collider2D))]
 public class ZombieRock : MonoBehaviour
 {
-    [Header("Homing")]
-    public float moveSpeed = 6f;
-    public float maxSpeed = 8f;
-    public float acceleration = 20f;
-    public float spinSpeed = 360f;
+    [Header("Move")]
+    public float moveSpeed = 2.0f;      // ✅ Reduced from 3.5f
+    public float maxSpeed = 2.5f;       // ✅ Reduced from 4.0f
+    public float accelPerStep = 6.0f;
+
+    [Header("Probe")]
+    public LayerMask groundMask;
+    public float probeRadius = 0.5f;
+    public float probeDistance = 2.5f;
+    public float stickDist = 0.02f;
+    public float snapK = 40f;
+    public float snapD = 8f;
+
+    [Header("Flying Mode")]
+    public bool canFly = true;
+    public float flySpeed = 3.5f;                     // ✅ Reduced from 5.0f
+    public float flyAccel = 12.0f;
+    public float stuckTimeBeforeFly = 1.5f;
+    public float minFlyTime = 2.0f;
+    public float maxFlyTime = 5.0f;
+    public float groundDetectDistToLand = 1.0f;
+    public float playerDistanceToFly = 8.0f;
+
+    [Header("Climb")]
+    public float climbNeedHeight = 0.2f;
+    public float climbMinProj = 0.15f;
+    public float climbBoost = 1.3f;
 
     [Header("Damage")]
     public int damage = 15;
+    public float damageCooldown = 0f;
+    public LayerMask playerMask = 0;
+    public float hitProbeRadius = 0.28f;
 
-    [Header("Force Limits")]
-    public float maxNormalTerm = 2.0f;        // 限制吸附推力
-    public float maxDeltaSpeedPerStep = 4.0f; // 限制每帧速度增量
-    public float crowdSlowdown = 0.5f;        // 拥挤降速
+    [Header("Debug")]
+    public bool showDebugRays = false;
 
-    [Header("Unstick / Guidance")]
-    [Tooltip("当切向投影很小时，注入引导速度")]
-    public float guideStrength = 1.4f;
-    public float guideProjThreshold = 0.15f;
-    public float guideNormalDot = 0.35f;
+    enum ChaseMode { Ground, Flying }
+    ChaseMode currentMode = ChaseMode.Ground;
 
-    // ★ 新增：切向助推，专为"纯竖墙"绕角
-    public float tangentBoost = 1.0f;
+    Rigidbody2D rb;
+    Transform player;
+    Vector2 lastN = Vector2.up;
+    float lastHitTime = -999f;
 
-    // ★ 新增：角点脱离参数
-    public float detachTime = 0.25f;          // 脱离持续时间
-    public float detachProjTiny = 0.08f;      // 认为"几乎无切向需求"的更小阈值
-    public float stuckSpeedEps = 0.05f;       // 视为几乎不动的速度
-    public int   stuckFramesToDetach = 6;     // 连续多少帧"几乎不动"触发脱离
-    private float detachTimer = 0f;
-    private int   stuckCounter = 0;
+    Vector2 lastPosition;
+    float stuckTimer = 0f;
+    float lastDistToPlayer = float.MaxValue;
 
-    private Rigidbody2D rb;
-    private Transform player;
-    private float lastHitTime = -999f;
-    private Vector2 lastNormal = Vector2.up;
-    private bool touchingNonGround = false;
+    float flyTimer = 0f;
+    float flyDuration = 0f;
 
-    private static readonly Vector2[] dirs = new Vector2[]
+    static readonly Vector2[] dirs = new Vector2[]
     {
-        new Vector2(0, -1), new Vector2(0, 1), new Vector2(-1, 0), new Vector2(1, 0),
-        new Vector2(-0.7071f, -0.7071f), new Vector2(0.7071f, -0.7071f),
-        new Vector2(-0.7071f, 0.7071f),  new Vector2(0.7071f, 0.7071f)
+        new Vector2(0,-1), new Vector2(0,1), new Vector2(-1,0), new Vector2(1,0),
+        new Vector2(-0.7071f,-0.7071f), new Vector2(0.7071f,-0.7071f),
+        new Vector2(-0.7071f,0.7071f), new Vector2(0.7071f,0.7071f)
     };
+    readonly Collider2D[] hitBuf = new Collider2D[4];
 
     void Awake()
     {
         rb = GetComponent<Rigidbody2D>();
         var p = GameObject.FindGameObjectWithTag("Player");
         if (p) player = p.transform;
-
-        // Make sure we can still collide (keep your existing Collider2D).
-        // If your layers block collision with Player, add a small trigger:
+        
+        rb.gravityScale = 0;
+        rb.interpolation = RigidbodyInterpolation2D.Interpolate;
+        rb.collisionDetectionMode = CollisionDetectionMode2D.Continuous;
+        rb.sleepMode = RigidbodySleepMode2D.NeverSleep;
+        
+        if (playerMask.value == 0) playerMask = LayerMask.GetMask("Player");
+        
+        Vector2 gravityDir = Physics2D.gravity.sqrMagnitude > 0.001f 
+            ? Physics2D.gravity.normalized 
+            : Vector2.down;
+        lastN = -gravityDir;
+        lastPosition = transform.position;
+        
         EnsureTriggerForDamage();
     }
 
     void FixedUpdate()
     {
-        if (!player || !rb) return;
+        Vector2 gravityDir = Physics2D.gravity.sqrMagnitude > 0.001f 
+            ? Physics2D.gravity.normalized 
+            : Vector2.down;
+        Vector2 upDir = -gravityDir;
 
-        if (detachTimer > 0f) detachTimer -= Time.fixedDeltaTime; // ★
+        if (!player)
+        {
+            var p = GameObject.FindGameObjectWithTag("Player");
+            if (p) player = p.transform; else return;
+        }
+
+        if (damageCooldown <= 0f)
+        {
+            int n = Physics2D.OverlapCircleNonAlloc(rb.worldCenterOfMass, hitProbeRadius, hitBuf, playerMask);
+            if (n > 0 && TryHitPlayer(hitBuf[0])) return;
+        }
 
         Vector2 origin = rb.worldCenterOfMass;
-        Vector2 dir = ((Vector2)player.position - rb.position).normalized;
+        Vector2 toP = (Vector2)player.position - (Vector2)transform.position;
+        float distToPlayer = toP.magnitude;
+        Vector2 toPDir = toP.sqrMagnitude > 0.0001f ? toP.normalized : Vector2.zero;
 
-        // Accelerate toward the player
-        rb.AddForce(dir * acceleration, ForceMode2D.Force);
-
-        // 多方向地面/墙体探测
-        RaycastHit2D best = new RaycastHit2D();
-        float bestDist = float.MaxValue;
-        for (int i = 0; i < dirs.Length; i++)
+        float moved = Vector2.Distance(lastPosition, transform.position);
+        bool isStuck = moved < 0.05f && distToPlayer > 1.0f;
+        
+        if (isStuck && currentMode == ChaseMode.Ground)
         {
-            var h = Physics2D.CircleCast(origin, 0.42f, dirs[i], 1.2f, 8);
-            if (h && h.distance < bestDist) { best = h; bestDist = h.distance; }
+            stuckTimer += Time.fixedDeltaTime;
+        }
+        else if (!isStuck)
+        {
+            stuckTimer = 0f;
         }
 
-        // Clamp velocity
-        if (rb.linearVelocity.sqrMagnitude > maxSpeed * maxSpeed)
-            rb.linearVelocity = rb.linearVelocity.normalized * maxSpeed;
+        lastPosition = transform.position;
+        lastDistToPlayer = distToPlayer;
 
-        // Nudge base speed (helps if acceleration is low)
-        rb.linearVelocity = Vector2.MoveTowards(rb.linearVelocity, dir * moveSpeed, acceleration * Time.fixedDeltaTime);
-
-        Vector2 toPlayer = (Vector2)player.position - (Vector2)transform.position;
-        Vector2 toPDir = toPlayer.sqrMagnitude > 0.0001f ? toPlayer.normalized : Vector2.zero;
-
-        // —— 脱离判定：贴角 & 切向几乎为零 & 玩家在法线外侧，或连续卡住 —— ★
-        bool requestDetach = false;
-
-        if (best)
+        if (currentMode == ChaseMode.Ground)
         {
-            Vector2 n = best.normal.normalized;
-            Vector2 t = new Vector2(-n.y, n.x).normalized;
-            float proj = Vector2.Dot(toPDir, t);
-            float dotAgainstN = Vector2.Dot(toPDir, -n);
-
-            bool huggingCorner   = best.distance < 0.02f * 0.6f;
-            bool tangentialTiny  = Mathf.Abs(proj) < detachProjTiny;
-            bool playerOutside   = dotAgainstN > 0.45f;   // 稍微严一点，避免误判
-
-            if (huggingCorner && tangentialTiny && playerOutside)
-                requestDetach = true;
-
-            // 速度很小的持续卡住也触发
-            if (rb.linearVelocity.sqrMagnitude < stuckSpeedEps * stuckSpeedEps) stuckCounter++;
-            else stuckCounter = 0;
-            if (stuckCounter >= stuckFramesToDetach) { requestDetach = true; stuckCounter = 0; }
-
-            if (requestDetach) detachTimer = Mathf.Max(detachTimer, detachTime);
-
-            // 已处于脱离期：直接走空中逻辑
-            if (detachTimer > 0f)
+            bool shouldFly = canFly && (stuckTimer > stuckTimeBeforeFly || distToPlayer > playerDistanceToFly);
+            
+            if (shouldFly)
             {
-                Vector2 desiredVel_air = toPDir * moveSpeed;
-                Vector2 nextVel_air = Vector2.MoveTowards(rb.linearVelocity, desiredVel_air, maxDeltaSpeedPerStep);
-                rb.linearVelocity = Vector2.ClampMagnitude(nextVel_air, Mathf.Max(maxSpeed, 0.01f));
-                transform.Rotate(0f, 0f, spinSpeed * Time.fixedDeltaTime);
-                touchingNonGround = false;
-                return;
+                EnterFlyingMode();
+            }
+        }
+        else if (currentMode == ChaseMode.Flying)
+        {
+            flyTimer += Time.fixedDeltaTime;
+            
+            bool closeToGround = CheckGroundBelow(origin, groundDetectDistToLand, gravityDir);
+            bool flyTimeUp = flyTimer > flyDuration;
+            bool closeToPlayer = distToPlayer < 2.0f;
+            
+            if ((closeToGround && flyTimer > minFlyTime) || flyTimeUp || closeToPlayer)
+            {
+                EnterGroundMode(upDir);
             }
         }
 
-        if (best)
+        if (currentMode == ChaseMode.Flying)
         {
-            // 平滑法线
-            Vector2 n = best.normal.normalized;
-            lastNormal = Vector2.Lerp(lastNormal, n, 0.6f).normalized;
-
-            // 切线方向
-            Vector2 t = new Vector2(-lastNormal.y, lastNormal.x).normalized;
-
-            // 与非地面接触时放慢
-            float slow = touchingNonGround ? crowdSlowdown : 1f;
-
-            // 切向目标速度
-            float proj = Vector2.Dot(toPDir, t); // [-1,1]
-            float desiredV = proj * maxSpeed;
-            float vt = Vector2.Dot(rb.linearVelocity, t);
-            float targetV = Mathf.MoveTowards(vt, desiredV, (acceleration * slow) * Time.fixedDeltaTime);
-
-            // 法向 PD 吸附（限幅）
-            float vn = Vector2.Dot(rb.linearVelocity, lastNormal);
-            float k = 80f * slow;
-            const float c = 8f;
-            float err = 0.02f - best.distance;
-            float normalTerm = Mathf.Clamp(k * err - c * vn, -maxNormalTerm, maxNormalTerm);
-
-            Vector2 desiredVel = t * targetV + lastNormal * normalTerm;
-
-            // ★ 在"切向小 & 玩家在外侧"时，既注入朝玩家引导，也给一点切向助推，帮它绕过纯竖墙
-            if (Mathf.Abs(proj) < guideProjThreshold && Vector2.Dot(toPDir, -lastNormal) > guideNormalDot)
-            {
-                desiredVel += toPDir * guideStrength;
-
-                float signAlongT = Mathf.Sign(Vector2.Dot(toPDir, t));
-                desiredVel += t * (tangentBoost * signAlongT);
-            }
-
-            // 轻微解穿透
-            float minClear = 0.02f * 0.5f;
-            if (best.distance < minClear)
-                rb.position += lastNormal * (minClear - best.distance);
-
-            // 限加速 + 限速
-            Vector2 nextVel = Vector2.MoveTowards(rb.linearVelocity, desiredVel, maxDeltaSpeedPerStep);
-            rb.linearVelocity = Vector2.ClampMagnitude(nextVel, Mathf.Max(maxSpeed, 0.01f));
-
-            // 视觉旋转
-            if (0f > 0f)
-            {
-                float dirSign = Mathf.Sign(targetV == 0 ? proj : targetV);
-                rb.AddTorque(-dirSign * 0f, ForceMode2D.Force);
-            }
-            transform.Rotate(0f, 0f, spinSpeed * Time.fixedDeltaTime);
+            UpdateFlyingMovement(toPDir, distToPlayer);
         }
         else
         {
-            // 空中：朝玩家
-            Vector2 desiredVel = toPDir * moveSpeed;
-            Vector2 nextVel = Vector2.MoveTowards(rb.linearVelocity, desiredVel, maxDeltaSpeedPerStep);
-            rb.linearVelocity = Vector2.ClampMagnitude(nextVel, Mathf.Max(maxSpeed, 0.01f));
-            transform.Rotate(0f, 0f, spinSpeed * Time.fixedDeltaTime);
+            UpdateGroundMovement(origin, toP, toPDir, distToPlayer, gravityDir, upDir);
         }
 
-        // 重置拥挤标记
-        touchingNonGround = false;
+        if (showDebugRays)
+        {
+            Color modeColor = currentMode == ChaseMode.Flying ? Color.cyan : Color.green;
+            Debug.DrawRay(transform.position, Vector3.up * 0.5f, modeColor);
+        }
     }
 
-    // Deal damage on collision (if using solid collider)
-    void OnCollisionEnter2D(Collision2D c)
+    void EnterFlyingMode()
     {
-        if (TryHitPlayer(c.collider)) return;
+        currentMode = ChaseMode.Flying;
+        flyTimer = 0f;
+        flyDuration = Random.Range(minFlyTime, maxFlyTime);
+        stuckTimer = 0f;
+        rb.gravityScale = 0f;
+        
+        if (showDebugRays)
+        {
+            Debug.Log("Zombie entering FLYING mode");
+        }
+    }
 
-        // Kill zombie if it hits hazard/enemy
-        if (c.collider.CompareTag("Spike") || c.collider.CompareTag("Enemy"))
+    void EnterGroundMode(Vector2 upDir)
+    {
+        currentMode = ChaseMode.Ground;
+        flyTimer = 0f;
+        lastN = upDir;
+        
+        if (showDebugRays)
+        {
+            Debug.Log("Zombie entering GROUND mode");
+        }
+    }
+
+    bool CheckGroundBelow(Vector2 origin, float checkDist, Vector2 gravityDir)
+    {
+        RaycastHit2D hit = Physics2D.CircleCast(origin, probeRadius, gravityDir, checkDist, groundMask);
+        return hit.collider != null;
+    }
+
+    void UpdateFlyingMovement(Vector2 toPDir, float distToPlayer)
+    {
+        Vector2 targetVel = toPDir * flySpeed;
+        Vector2 newVel = Vector2.MoveTowards(rb.linearVelocity, targetVel, flyAccel * Time.fixedDeltaTime);
+        rb.linearVelocity = Vector2.ClampMagnitude(newVel, flySpeed);
+
+        if (showDebugRays)
+        {
+            Debug.DrawRay(transform.position, toPDir * 3f, Color.cyan);
+            Debug.DrawRay(transform.position, rb.linearVelocity, Color.yellow);
+        }
+    }
+
+    void UpdateGroundMovement(Vector2 origin, Vector2 toP, Vector2 toPDir, float distToPlayer, Vector2 gravityDir, Vector2 upDir)
+    {
+        RaycastHit2D best = new RaycastHit2D();
+        float bestDist = float.PositiveInfinity;
+        
+        for (int i = 0; i < dirs.Length; i++)
+        {
+            var h = Physics2D.CircleCast(origin, probeRadius, dirs[i], probeDistance, groundMask);
+            if (h && h.distance < bestDist) 
+            { 
+                best = h; 
+                bestDist = h.distance; 
+            }
+        }
+
+        if (!best)
+        {
+            Vector2 toPFlat = (toPDir + gravityDir * 0.6f).normalized;
+            best = Physics2D.CircleCast(origin, probeRadius, toPFlat, probeDistance, groundMask);
+        }
+
+        if (best)
+        {
+            Vector2 n = best.normal.normalized;
+            
+            if (Vector2.Dot(lastN, n) > -0.5f)
+            {
+                lastN = Vector2.Lerp(lastN, n, 0.5f).normalized;
+            }
+            else
+            {
+                lastN = n;
+            }
+            
+            Vector2 t = new Vector2(-lastN.y, lastN.x).normalized;
+            float proj = Vector2.Dot(toPDir, t);
+            float along = proj * maxSpeed;
+
+            bool isWall = Mathf.Abs(Vector2.Dot(lastN, gravityDir)) < 0.3f;
+            float heightDiff = Vector2.Dot((Vector2)player.position - (Vector2)transform.position, upDir);
+            bool needClimb = heightDiff > climbNeedHeight;
+            
+            if (isWall && needClimb && Mathf.Abs(proj) < climbMinProj)
+            {
+                float upSign = Mathf.Sign(Vector2.Dot(t, upDir));
+                along = Mathf.Max(climbBoost, Mathf.Abs(along)) * (upSign == 0 ? 1f : upSign);
+            }
+
+            float vn = Vector2.Dot(rb.linearVelocity, lastN);
+            float err = stickDist - best.distance;
+            float normalTerm = Mathf.Clamp(snapK * err - snapD * vn, -2f, 2f);
+
+            Vector2 vGround = t * along + lastN * normalTerm;
+            Vector2 target = Vector2.MoveTowards(rb.linearVelocity, vGround, accelPerStep * Time.fixedDeltaTime);
+            rb.linearVelocity = Vector2.ClampMagnitude(target, maxSpeed);
+
+            if (showDebugRays)
+            {
+                Debug.DrawRay(transform.position, lastN * 1.5f, Color.green);
+                Debug.DrawRay(transform.position, t * 2f, Color.blue);
+            }
+        }
+        else
+        {
+            float targetX = toPDir.x * moveSpeed * 0.8f;
+            Vector2 fallVel = gravityDir * 3.0f;
+            
+            Vector2 targetVel = new Vector2(targetX, 0) + fallVel;
+            Vector2 newVel = Vector2.MoveTowards(rb.linearVelocity, targetVel, accelPerStep * Time.fixedDeltaTime);
+            rb.linearVelocity = Vector2.ClampMagnitude(newVel, maxSpeed);
+            
+            lastN = upDir;
+        }
+    }
+
+    // ✅ Spike collision handling
+    void OnCollisionEnter2D(Collision2D c) 
+    { 
+        if (c.collider.CompareTag("Spike"))
+        {
+            Destroy(gameObject);  // Die on spike contact
+            return;
+        }
+        TryHitPlayer(c.collider); 
+    }
+    
+    void OnCollisionStay2D(Collision2D c)  
+    { 
+        if (c.collider.CompareTag("Spike"))
+        {
             Destroy(gameObject);
-
-        if (!IsGround(c.collider.gameObject.layer)) touchingNonGround = true;
+            return;
+        }
+        TryHitPlayer(c.collider); 
     }
-
-    void OnCollisionStay2D(Collision2D c)
-    {
-        if (!IsGround(c.collider.gameObject.layer)) touchingNonGround = true;
-    }
-
-    // Deal damage via trigger too (in case you add a trigger child)
-    void OnTriggerEnter2D(Collider2D other)
-    {
-        if (TryHitPlayer(other)) return;
-        if (other.CompareTag("Spike") || other.CompareTag("Enemy"))
+    
+    void OnTriggerEnter2D(Collider2D o)    
+    { 
+        if (o.CompareTag("Spike"))
+        {
             Destroy(gameObject);
+            return;
+        }
+        TryHitPlayer(o); 
     }
-
-    void OnTriggerStay2D(Collider2D other)
-    {
-        TryHitPlayer(other);
+    
+    void OnTriggerStay2D(Collider2D o)     
+    { 
+        if (o.CompareTag("Spike"))
+        {
+            Destroy(gameObject);
+            return;
+        }
+        TryHitPlayer(o); 
     }
 
     bool TryHitPlayer(Component hit)
     {
-        if (!hit.CompareTag("Player")) return false;
+        if (!hit) return false;
+        if (Time.time - lastHitTime < damageCooldown) return false;
 
-        if (hit.TryGetComponent<PlayerHealth>(out var hp))
-            hp.TakeDamage(damage);
+        PlayerHealth hp = hit.GetComponent<PlayerHealth>();
+        if (!hp) hp = hit.GetComponentInParent<PlayerHealth>();
+        if (!hp) hp = hit.GetComponentInChildren<PlayerHealth>();
+        if (!hp) return false;
 
+        hp.TakeDamage(damage);
+        lastHitTime = Time.time;
         Destroy(gameObject);
         return true;
     }
 
-    // Optional: ensure a small trigger exists to guarantee damage
     void EnsureTriggerForDamage()
     {
-        float mainRadius = 0.3f;
+        float mainRadius = 0.2f;
         var mainCircle = GetComponent<CircleCollider2D>();
-        if (mainCircle && !mainCircle.isTrigger) mainRadius = mainCircle.radius;
+        if (mainCircle && !mainCircle.isTrigger) 
+            mainRadius = Mathf.Max(mainRadius, mainCircle.radius);
 
         CircleCollider2D trig = null;
-        foreach (var col in GetComponents<Collider2D>())
-            if (col is CircleCollider2D cc && cc.isTrigger) { trig = cc; break; }
-        if (!trig) { trig = gameObject.AddComponent<CircleCollider2D>(); trig.isTrigger = true; }
+        foreach (var c in GetComponents<Collider2D>())
+            if (c is CircleCollider2D cc && cc.isTrigger) 
+            { 
+                trig = cc; 
+                break; 
+            }
+            
+        if (!trig) 
+        { 
+            trig = gameObject.AddComponent<CircleCollider2D>(); 
+            trig.isTrigger = true; 
+        }
 
-        float margin = 0.05f;
-        trig.radius = Mathf.Max(trig.radius, mainRadius + margin);
+        float margin = 0.03f;
+        trig.radius = Mathf.Max(trig.radius, Mathf.Max(hitProbeRadius, mainRadius + margin));
         trig.offset = Vector2.zero;
     }
-
-    bool IsGround(int layer) => ((8 & (1 << layer)) != 0);
+    
 }

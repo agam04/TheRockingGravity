@@ -6,113 +6,113 @@ public class GravityManager : MonoBehaviour
     public static GravityManager Instance { get; private set; }
     public static event Action<float> OnGravityChanged;
     public static event Action<bool> OnTopDownModeChanged;
-    
+
     [Header("Gravity Settings")]
     public KeyCode gravityToggleKey = KeyCode.G;
-    public KeyCode topDownToggleKey = KeyCode.T;
-    public float normalGravityScale = 1f;
+    public KeyCode topDownToggleKey  = KeyCode.T;
+    public float normalGravityScale   = 1f;
     public float reversedGravityScale = -1f;
-    
-    private bool isGravityReversed = false;
-    private bool isTopDownMode = false;
-    private bool canToggleGravity = false;
-    
+
+    bool isGravityReversed = false;
+    bool isTopDownMode     = false;
+    bool canToggleGravity  = false;
+
     public bool IsGravityReversed => isGravityReversed;
-    public bool IsTopDownMode => isTopDownMode;
-    
-    private void Awake()
+    public bool IsTopDownMode     => isTopDownMode;
+
+    void Awake()
     {
-        if (!Instance)
-        {
-            Instance = this;
-            DontDestroyOnLoad(gameObject);
-        }
-        else
-        {
-            Destroy(gameObject);
-        }
+        if (!Instance) { Instance = this; DontDestroyOnLoad(gameObject); }
+        else           { Destroy(gameObject); }
     }
-    
+
     public void InitializeGravity(float initialGravityScale)
     {
-        isGravityReversed = (Mathf.Approximately(initialGravityScale, reversedGravityScale));
+        isGravityReversed = Mathf.Approximately(initialGravityScale, reversedGravityScale);
         isTopDownMode = false;
         OnGravityChanged?.Invoke(initialGravityScale);
     }
-    
+
     void Update()
     {
-        // Check for exiting top-down mode with either T or G
         if (isTopDownMode && (Input.GetKeyDown(topDownToggleKey) || Input.GetKeyDown(gravityToggleKey)))
         {
             ToggleTopDownMode();
         }
-        // Normal gravity toggle (only when not in top-down mode)
         else if (Input.GetKeyDown(gravityToggleKey) && canToggleGravity && !isTopDownMode)
         {
             ToggleGravity();
         }
-        // Enter top-down mode with T (only when not already in top-down mode)
         else if (Input.GetKeyDown(topDownToggleKey) && !isTopDownMode)
         {
             ToggleTopDownMode();
         }
     }
-    
-    public void SetCanToggleGravity(bool canToggle)
+
+    public void SetCanToggleGravity(bool canToggle) => canToggleGravity = canToggle;
+
+    void ToggleGravity()
     {
-        canToggleGravity = canToggle;
-    }
-    
-    private void ToggleGravity()
-    {
+        if (isTopDownMode) return; // 顶视模式下不改重力
         isGravityReversed = !isGravityReversed;
-        float newGravityScale = isGravityReversed ? reversedGravityScale : normalGravityScale;
-        
-        OnGravityChanged?.Invoke(newGravityScale);
-        Debug.Log($"Gravity toggled to: {newGravityScale}");
+        float scale = isGravityReversed ? reversedGravityScale : normalGravityScale;
+        OnGravityChanged?.Invoke(scale);
+        Debug.Log($"Gravity toggled to: {scale}");
     }
-    
-    private void ToggleTopDownMode()
+
+    void ToggleTopDownMode()
     {
-        PlayerMoveController player = FindObjectOfType<PlayerMoveController>();
+        var player = FindObjectOfType<PlayerMoveController>();
         if (player != null && player.isInHole)
         {
             Debug.Log("Cannot toggle top-down mode while player is in a hole!");
             return;
         }
-        
+
         isTopDownMode = !isTopDownMode;
-        
+
         if (isTopDownMode)
         {
-            // Enter top-down mode - disable gravity for all objects
             Physics2D.gravity = Vector2.zero;
             OnTopDownModeChanged?.Invoke(true);
             Debug.Log("Top-down mode enabled");
         }
         else
         {
-            // Exit top-down mode - restore gravity
             Physics2D.gravity = new Vector2(0f, -9.81f);
-            // Restore previous gravity state
-            float gravityScale = isGravityReversed ? reversedGravityScale : normalGravityScale;
-            OnGravityChanged?.Invoke(gravityScale);
+            float scale = isGravityReversed ? reversedGravityScale : normalGravityScale;
+            OnGravityChanged?.Invoke(scale);
             OnTopDownModeChanged?.Invoke(false);
             Debug.Log("Top-down mode disabled");
         }
     }
-    
+
     public void ForceExitTopDownMode()
     {
-        if (isTopDownMode)
+        if (!isTopDownMode) return;
+        isTopDownMode = false;
+        Physics2D.gravity = new Vector2(0f, -9.81f);
+        float scale = isGravityReversed ? reversedGravityScale : normalGravityScale;
+        OnGravityChanged?.Invoke(scale);
+        OnTopDownModeChanged?.Invoke(false);
+        Debug.Log("Top-down mode force exited (player died)");
+    }
+
+    // ===== 新增的实用 API =====
+
+    // 直接设置重力比例（+1 或 -1），会发事件；顶视模式下仅记忆，不改全局重力
+    public void SetGravityScale(float scale)
+    {
+        isGravityReversed = scale < 0f;
+        if (!isTopDownMode)
         {
-            isTopDownMode = false;
-            Physics2D.gravity = new Vector2(0f, -9.81f);
-            float gravityScale = isGravityReversed ? reversedGravityScale : normalGravityScale;
-            OnGravityChanged?.Invoke(gravityScale);
-            OnTopDownModeChanged?.Invoke(false);
-            Debug.Log("Top-down mode force exited (player died)");
+            OnGravityChanged?.Invoke(isGravityReversed ? reversedGravityScale : normalGravityScale);
         }
     }
+
+    // 兼容旧代码：传 1 或 -1
+    public void SetSign(int sign) => SetGravityScale(sign >= 0 ? normalGravityScale : reversedGravityScale);
+
+    // 查询当前应生效的重力比例（顶视模式返回 0）
+    public float GetGravityScale() => isTopDownMode ? 0f : (isGravityReversed ? reversedGravityScale : normalGravityScale);
 }
