@@ -85,7 +85,6 @@ public class Analytics : MonoBehaviour
             _numGravitySwitches.ToString(), _numDeaths.ToString(), _time.ToString()));
         //reset
         _time = 0f;
-        _level = newSceneBuildIndex;
         _numRocks = 0;
         _numGravitySwitches = 0;
         _numDeaths = 0;
