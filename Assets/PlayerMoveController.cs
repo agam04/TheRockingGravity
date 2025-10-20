@@ -9,22 +9,23 @@ public class PlayerMoveController : MonoBehaviour
     [SerializeField] private float jumpBufferTime = 0.12f;
     [Range(0f, 1f)] [SerializeField] private float lowJumpCut = 0.5f;
     [Min(1)] [SerializeField] private int maxJumps = 2;
-    [SerializeField] private LayerMask groundMask;
+    [SerializeField] public LayerMask groundMask;
     [SerializeField] private float groundCheckRadius = 0.28f;
     private readonly Collider2D[] groundHits = new Collider2D[8];
     private ContactFilter2D groundCheckFilter;
 
-    
     [SerializeField] private bool includeTriggerAsGround = false;
 
+    [Header("Visual / Prefabs")]
     [SerializeField] private SpriteRenderer sprite;
     [SerializeField] private GameObject playerModel;
     [SerializeField] private GameObject topDownModel;
     [SerializeField] private GameObject rockPrefab;
     [SerializeField] private Transform rockSpawnPoint;
     [SerializeField] private float placeOffset = 0.6f;
+
+    [Header("UI Debug")]
     [SerializeField] private bool showRuntimeDebug = true;
-    [SerializeField] private bool drawProbeDebug = true;
     [SerializeField] private bool enableKeyHighlights = true;
     [SerializeField] private Color defaultPressColor = new Color(1f, 0.92f, 0.25f, 1f);
     [SerializeField] private float defaultPressScale = 1.08f;
@@ -42,62 +43,68 @@ public class PlayerMoveController : MonoBehaviour
 
     private bool isInTopDownMode = false;
     private PlayerHealth playerHealth;
+    private Analytics analytics;
 
-	private Analytics analytics;
-    
-    // Track if player is inside a hole
+    // Hole triggers
     public bool isInHole = false;
     private int holeTriggerCount = 0;
 
     private void Awake()
     {
-		analytics = FindFirstObjectByType<Analytics>();
+        analytics = FindFirstObjectByType<Analytics>();
         rb = GetComponent<Rigidbody2D>();
         if (!sprite) sprite = GetComponentInChildren<SpriteRenderer>();
-        
-        // Try to get PlayerHealth component
-        playerHealth = GetComponent<PlayerHealth>();
-        if (playerHealth == null)
-        {
-            // If no PlayerHealth component, try to find it in parent or children
-            playerHealth = GetComponentInParent<PlayerHealth>();
-            if (playerHealth == null) playerHealth = GetComponentInChildren<PlayerHealth>();
-        }
-        
+
+        playerHealth = GetComponent<PlayerHealth>() ??
+                       GetComponentInParent<PlayerHealth>() ??
+                       GetComponentInChildren<PlayerHealth>();
+
         InitKeyUIOriginals();
-        
+
         groundCheckFilter = new ContactFilter2D();
         groundCheckFilter.SetLayerMask(groundMask);
         groundCheckFilter.useTriggers = includeTriggerAsGround;
 
-		topDownModel.SetActive(false);
+        if (topDownModel) topDownModel.SetActive(false);
     }
 
+    // ✅ 每次复活时恢复正常站立、正向重力
     private void LoadSavePoint()
     {
         if (!PlayerPrefs.HasKey("PlayerPosX")) return;
-        var savedG = PlayerPrefs.GetFloat("PlayerGravity");
-        var savedX = PlayerPrefs.GetFloat("PlayerPosX");
-        var savedY = PlayerPrefs.GetFloat("PlayerPosY");
 
-        transform.position = new Vector2(savedX, savedY);
-        
+        float savedX = PlayerPrefs.GetFloat("PlayerPosX");
+        float savedY = PlayerPrefs.GetFloat("PlayerPosY");
+
+        transform.position = new Vector2(savedX, savedY + 0.05f);
+
+        // ✅ 重置重力方向
         if (GravityManager.Instance)
         {
-            GravityManager.Instance.InitializeGravity(savedG);
+            GravityManager.Instance.InitializeGravity(1f);
+            GravityManager.Instance.SetCanToggleGravity(true);
         }
-            
-        Debug.Log("Start!");
+
+        // ✅ 保证 rigidbody 是正向重力
+        if (rb != null)
+            rb.gravityScale = Mathf.Abs(GravityManager.Instance.normalGravityScale);
+
+        // ✅ 强制角色脚朝下
+        Vector3 sc = transform.localScale;
+        sc.y = Mathf.Abs(sc.y);
+        transform.localScale = sc;
+
+        // ✅ 清除旋转角度（避免上下翻转残留）
+        transform.rotation = Quaternion.identity;
+
+        Debug.Log($"[Player] Respawn upright at ({savedX:F2}, {savedY:F2})");
     }
 
     private void Start()
     {
         GravityManager.OnGravityChanged += OnGravityChanged;
         GravityManager.OnTopDownModeChanged += OnTopDownModeChanged;
-    
-        // Subscribe to the static death event from PlayerHealth
         PlayerHealth.OnPlayerDeathEvent += OnPlayerDeath;
-    
         LoadSavePoint();
     }
 
@@ -105,61 +112,51 @@ public class PlayerMoveController : MonoBehaviour
     {
         GravityManager.OnGravityChanged -= OnGravityChanged;
         GravityManager.OnTopDownModeChanged -= OnTopDownModeChanged;
-    
-        // Unsubscribe from death event
         PlayerHealth.OnPlayerDeathEvent -= OnPlayerDeath;
     }
 
     private void OnPlayerDeath()
     {
-        // Force exit top-down mode when player dies
         if (GravityManager.Instance && GravityManager.Instance.IsTopDownMode)
-        {
             GravityManager.Instance.ForceExitTopDownMode();
-        }
-    
-        // Reset player state
+
         isInTopDownMode = false;
         jumpsUsed = 0;
         isInHole = false;
         holeTriggerCount = 0;
-    
-        // Ensure gravity is properly set
-        if (rb != null)
+
+        if (rb != null && GravityManager.Instance != null)
         {
-            rb.gravityScale = GravityManager.Instance.IsGravityReversed ? 
-                GravityManager.Instance.reversedGravityScale : 
-                GravityManager.Instance.normalGravityScale;
+            rb.gravityScale = GravityManager.Instance.normalGravityScale;
         }
+
+        // ✅ 死亡时也保证正立（防止倒置状态被继承）
+        Vector3 sc = transform.localScale;
+        sc.y = Mathf.Abs(sc.y);
+        transform.localScale = sc;
+        transform.rotation = Quaternion.identity;
     }
 
     private void OnTopDownModeChanged(bool topDownEnabled)
     {
-        // Prevent switching to top-down mode if player is in a hole
         if (topDownEnabled && isInHole)
         {
             Debug.Log("Cannot switch to top-down mode while inside a hole!");
             return;
         }
-        
-		playerModel.SetActive(!topDownEnabled);
-		topDownModel.SetActive(topDownEnabled);
+
+        playerModel.SetActive(!topDownEnabled);
+        topDownModel.SetActive(topDownEnabled);
         isInTopDownMode = topDownEnabled;
-        
+
         if (topDownEnabled)
         {
             rb.linearVelocity = new Vector2(rb.linearVelocity.x, 0f);
             rb.gravityScale = 0f;
         }
-        else
+        else if (GravityManager.Instance)
         {
-            if (GravityManager.Instance)
-            {
-                float gravityScale = GravityManager.Instance.IsGravityReversed ? 
-                    GravityManager.Instance.reversedGravityScale : 
-                    GravityManager.Instance.normalGravityScale;
-                rb.gravityScale = gravityScale;
-            }
+            rb.gravityScale = GravityManager.Instance.normalGravityScale;
         }
     }
 
@@ -168,21 +165,16 @@ public class PlayerMoveController : MonoBehaviour
         ReadInput();
         HandleFacing();
         HandleRockPlace();
-        if (enableKeyHighlights)
-            HandleKeyUIHighlights();
+        if (enableKeyHighlights) HandleKeyUIHighlights();
     }
 
     private void FixedUpdate()
     {
         if (GravityManager.Instance && !isInTopDownMode)
-        {
             GravityManager.Instance.SetCanToggleGravity(isGrounded);
-        }
-        
+
         if (isInTopDownMode)
-        {
             ApplyTopDownMovement();
-        }
         else
         {
             ApplyHorizontalMovement();
@@ -197,11 +189,7 @@ public class PlayerMoveController : MonoBehaviour
         {
             holeTriggerCount++;
             isInHole = true;
-            
-            if (isInTopDownMode)
-            {
-                DieFromFallingInHole();
-            }
+            if (isInTopDownMode) DieFromFallingInHole();
         }
     }
 
@@ -210,32 +198,22 @@ public class PlayerMoveController : MonoBehaviour
         if (other.CompareTag("Hole"))
         {
             holeTriggerCount--;
-            
-            // Only set isInHole to false when completely out of all hole triggers
             if (holeTriggerCount <= 0)
             {
                 holeTriggerCount = 0;
                 isInHole = false;
-                Debug.Log("Player exited hole");
             }
         }
     }
 
-    // Handle death when falling in a hole in top-down mode
     private void DieFromFallingInHole()
     {
         Debug.Log("Player fell in a hole in top-down mode! Dying...");
-        
         if (playerHealth != null)
-        {
             playerHealth.Die();
-        }
         else
-        {
-            // Fallback if no PlayerHealth component
             UnityEngine.SceneManagement.SceneManager.LoadScene(
                 UnityEngine.SceneManagement.SceneManager.GetActiveScene().name);
-        }
     }
 
     private void ReadInput()
@@ -268,35 +246,33 @@ public class PlayerMoveController : MonoBehaviour
     private void HandleFacing()
     {
         if (!sprite) return;
-    
         if (inputX < 0f) transform.rotation = Quaternion.Euler(0f, flip, 0f);
         else if (inputX > 0f) transform.rotation = Quaternion.Euler(0f, 0f, 0f);
-		if (isInTopDownMode) {
-			if (inputY < 0f) transform.rotation = Quaternion.Euler(0f, 0f,-flip/2);
-        	else if (inputY > 0f) transform.rotation = Quaternion.Euler(0f, 0f, flip/2);
-		}
+
+        if (isInTopDownMode)
+        {
+            if (inputY < 0f) transform.rotation = Quaternion.Euler(0f, 0f, -flip / 2);
+            else if (inputY > 0f) transform.rotation = Quaternion.Euler(0f, 0f, flip / 2);
+        }
     }
 
     private Vector2 GetFootPosition()
     {
-        if (groundCheckPoint) return groundCheckPoint.position;
-        
-        Debug.LogWarning("GroundCheckPoint가 할당되지 않았습니다!");
-        return transform.position;
+        return groundCheckPoint ? groundCheckPoint.position : transform.position;
     }
-    
+
     private bool IsGroundedImmediately()
     {
         if (isInTopDownMode) return false;
-        
         var footPos = GetFootPosition();
         var count = Physics2D.OverlapCircle(footPos, groundCheckRadius, groundCheckFilter, groundHits);
 
-        for (var i = 0; i < count; i++)
+        for (int i = 0; i < count; i++)
         {
             var c = groundHits[i];
             if (c.attachedRigidbody == rb) continue;
-        
+            if (c.CompareTag("SavePoint")) continue;
+            if (c.gameObject.layer == LayerMask.NameToLayer("SavePoint")) continue;
             return true;
         }
         return false;
@@ -304,17 +280,14 @@ public class PlayerMoveController : MonoBehaviour
 
     public void SetGrounded(bool grounded)
     {
-        if (!isGrounded && grounded)
-        {
-            jumpsUsed = 0;
-        }
+        if (!isGrounded && grounded) jumpsUsed = 0;
         isGrounded = grounded;
     }
 
     private void TryConsumeJump()
     {
         if (isInTopDownMode) return;
-        
+
         bool withinBuffer = (Time.time - lastJumpPressedTime) <= jumpBufferTime;
         if (!withinBuffer) return;
 
@@ -327,7 +300,7 @@ public class PlayerMoveController : MonoBehaviour
             lastJumpPressedTime = -999f;
         }
     }
-    
+
     private void DoJump()
     {
         jumpsUsed++;
@@ -344,24 +317,19 @@ public class PlayerMoveController : MonoBehaviour
     private void ApplyVariableJumpCut()
     {
         if (isInTopDownMode) return;
-        
         if (!Input.GetKeyUp(KeyCode.Space)) return;
 
         float worldG = Physics2D.gravity.y * rb.gravityScale;
         bool movingAgainstGravity = (worldG < 0 && rb.linearVelocity.y > 0f) || (worldG > 0 && rb.linearVelocity.y < 0f);
         if (movingAgainstGravity)
-        {
             rb.linearVelocity = new Vector2(rb.linearVelocity.x, rb.linearVelocity.y * (1f - Mathf.Clamp01(lowJumpCut)));
-        }
     }
-    
+
     private void OnGravityChanged(float newGravityScale)
     {
         if (this == null || rb == null || isInTopDownMode) return;
-
-		analytics.IncrementNumSwitches();
-        
         rb.gravityScale = newGravityScale;
+
         if (sprite)
         {
             Vector3 sc = transform.localScale;
@@ -372,12 +340,8 @@ public class PlayerMoveController : MonoBehaviour
 
     private void HandleRockPlace()
     {
-        if (!rockPrefab) return;
-        if(Time.timeScale == 0) return;
-        if (!Input.GetKeyDown(KeyCode.R)) return;
+        if (!rockPrefab || Time.timeScale == 0 || !Input.GetKeyDown(KeyCode.R)) return;
 
-		analytics.IncrementNumRocks();
-        
         Vector3 forward = (sprite && sprite.flipX) ? Vector3.left : Vector3.right;
         Vector3 spawnPos = rockSpawnPoint ? rockSpawnPoint.position : (transform.position + forward * placeOffset);
         GameObject rock = Instantiate(rockPrefab, spawnPos, Quaternion.identity);
@@ -427,7 +391,6 @@ public class PlayerMoveController : MonoBehaviour
         foreach (var e in keyUIMap)
         {
             if (e == null || e.graphic == null) continue;
-
             bool pressed = e.activePresses > 0;
             Color targetColor = pressed ? ((e.pressColor.a > 0f) ? e.pressColor : defaultPressColor) : e.originalColor;
             float scaleMul = pressed ? ((e.pressScale > 0f) ? e.pressScale : defaultPressScale) : 1f;
@@ -441,20 +404,10 @@ public class PlayerMoveController : MonoBehaviour
             else
             {
                 e.graphic.color = Color.Lerp(e.graphic.color, targetColor, Time.unscaledDeltaTime * releaseLerpSpeed);
-                e.graphic.rectTransform.localScale = Vector3.Lerp(e.graphic.rectTransform.localScale, targetScale, Time.unscaledDeltaTime * releaseLerpSpeed);
+                e.graphic.rectTransform.localScale =
+                    Vector3.Lerp(e.graphic.rectTransform.localScale, targetScale, Time.unscaledDeltaTime * releaseLerpSpeed);
             }
         }
-    }
-
-    private void OnDrawGizmosSelected()
-    {
-        if (groundCheckPoint == null || isInTopDownMode) return;
-
-        Vector2 foot = GetFootPosition();
-        Gizmos.color = Color.yellow;
-        Gizmos.DrawLine(transform.position, foot);
-        Gizmos.color = new Color(1f, 0.5f, 0f, 0.4f);
-        Gizmos.DrawWireSphere(foot, groundCheckRadius);
     }
 
     private void OnGUI()
@@ -464,7 +417,7 @@ public class PlayerMoveController : MonoBehaviour
         GUILayout.Label($"Grounded: {isGrounded}");
         GUILayout.Label($"Jumps: {jumpsUsed}/{maxJumps}");
         GUILayout.Label($"Velocity: {rb.linearVelocity}");
-        GUILayout.Label($"GravityScale: {rb.gravityScale} | WorldG: {(Physics2D.gravity.y * rb.gravityScale):F2}");
+        GUILayout.Label($"GravityScale: {rb.gravityScale}");
         GUILayout.Label($"Top-Down Mode: {isInTopDownMode}");
         GUILayout.Label($"In Hole: {isInHole} (Triggers: {holeTriggerCount})");
         GUILayout.EndVertical();

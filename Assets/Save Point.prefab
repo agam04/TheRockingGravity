@@ -9,7 +9,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 422471578390938513}
-  m_Layer: 5
+  m_Layer: 9
   m_Name: UI
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -42,7 +42,7 @@ GameObject:
   m_Component:
   - component: {fileID: 8288263425418586805}
   - component: {fileID: 3281279864642235894}
-  m_Layer: 3
+  m_Layer: 9
   m_Name: Model
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -134,7 +134,7 @@ GameObject:
   - component: {fileID: 3007896143131740123}
   - component: {fileID: 7153809477775758713}
   - component: {fileID: 1283322754888337026}
-  m_Layer: 5
+  m_Layer: 9
   m_Name: Canvas
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -235,7 +235,7 @@ GameObject:
   - component: {fileID: 6907483425737190779}
   - component: {fileID: 654142387868294999}
   - component: {fileID: 609981018766962561}
-  m_Layer: 5
+  m_Layer: 9
   m_Name: Text (TMP)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -371,7 +371,7 @@ GameObject:
   - component: {fileID: 5945122499103131839}
   - component: {fileID: 7180164503795988085}
   - component: {fileID: 3274930202376137419}
-  m_Layer: 3
+  m_Layer: 9
   m_Name: Save Point
   m_TagString: Untagged
   m_Icon: {fileID: 0}

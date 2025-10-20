@@ -131,7 +131,7 @@ CircleCollider2D:
   m_Enabled: 1
   serializedVersion: 3
   m_Density: 1
-  m_Material: {fileID: 6200000, guid: f8f68ca7913bc43719601f8dd40c754d, type: 2}
+  m_Material: {fileID: 6200000, guid: ebbcbf7cf70474489ad78794ca5efec1, type: 2}
   m_IncludeLayers:
     serializedVersion: 2
     m_Bits: 0
@@ -185,7 +185,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a9daf2edc6921405bbe338f86f74e624, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::RockArmsZombie
-  armingDelay: 10
+  armingDelay: 3
   neutralizingTags:
   - Spike
   - Enemy
@@ -204,8 +204,8 @@ MonoBehaviour:
   snapStrength: 80
   alignTorque: 0
   eyeColor: {r: 0.16470589, g: 0.16470589, b: 0.16470589, a: 1}
-  eyeLengthRatio: 0.45
+  eyeLengthRatio: 0.374
   eyeWidthRatio: 0.1
-  eyeOffsetXRatio: 0.525
-  eyeOffsetYRatio: 0.449
-  eyeAngle: -25
+  eyeOffsetXRatio: 0.28
+  eyeOffsetYRatio: 0.16
+  eyeAngle: -24.3
