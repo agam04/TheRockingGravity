@@ -6,13 +6,14 @@ using System.Collections;
 public class RockArmsZombie : MonoBehaviour
 {
     [Header("Arming")]
-    public float armingDelay = 1.0f;
+    public float armingDelayMin = 6.0f;  // ✅ 6-7 seconds
+    public float armingDelayMax = 7.0f;
     public string[] neutralizingTags = { "Spike", "Enemy" };
 
     [Header("Zombie Setup")]
     public int   zombieDamage       = 15;
-    public float zombieSpeed        = 3.5f;
-    public float zombieMaxSpeed     = 4.0f;
+    public float zombieSpeed        = 2.0f;      // ✅ Slower speed
+    public float zombieMaxSpeed     = 2.5f;
     public float zombieAcceleration = 14f;
     public float zombieSpinSpeed    = 360f;
     public Color zombieTint         = new Color(1f, 0.2f, 0.2f, 1f);
@@ -51,18 +52,33 @@ public class RockArmsZombie : MonoBehaviour
 
     IEnumerator ArmTimer()
     {
-        yield return new WaitForSeconds(armingDelay);
-        if (!neutralized && !becameZombie) BecomeZombie();
+        // ✅ Random delay between 6-7 seconds
+        float delay = Random.Range(armingDelayMin, armingDelayMax);
+        yield return new WaitForSeconds(delay);
+        
+        if (!neutralized && !becameZombie) 
+            BecomeZombie();
     }
 
+    // ✅ CORRECTED - Only neutralizes, does NOT destroy rock
     void OnCollisionEnter2D(Collision2D c)
     {
-        if (TagIsNeutralizing(c.collider.tag)) neutralized = true;
+        if (TagIsNeutralizing(c.collider.tag))
+        {
+            neutralized = true;
+            // Rock stays alive - it's your main mechanic!
+        }
     }
+    
     void OnTriggerEnter2D(Collider2D other)
     {
-        if (TagIsNeutralizing(other.tag)) neutralized = true;
+        if (TagIsNeutralizing(other.tag))
+        {
+            neutralized = true;
+            // Rock stays alive - it's your main mechanic!
+        }
     }
+    
     bool TagIsNeutralizing(string tagStr)
     {
         for (int i = 0; i < neutralizingTags.Length; i++)
@@ -94,7 +110,7 @@ public class RockArmsZombie : MonoBehaviour
         z.probeDistance= probeDistance;
         z.stickDist    = groundStickDistance;
         z.snapK        = snapStrength;
-        z.snapD        = alignTorque;   // 复用你原来的 alignTorque 作为阻尼
+        z.snapD        = alignTorque;
 
         if (sr)
         {
