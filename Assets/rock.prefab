@@ -131,7 +131,7 @@ CircleCollider2D:
   m_Enabled: 1
   serializedVersion: 3
   m_Density: 1
-  m_Material: {fileID: 0}
+  m_Material: {fileID: 6200000, guid: f8f68ca7913bc43719601f8dd40c754d, type: 2}
   m_IncludeLayers:
     serializedVersion: 2
     m_Bits: 0
@@ -191,7 +191,7 @@ MonoBehaviour:
   - Enemy
   zombieDamage: 15
   zombieSpeed: 3
-  zombieMaxSpeed: 4
+  zombieMaxSpeed: 3
   zombieAcceleration: 14
   zombieSpinSpeed: 0
   zombieTint: {r: 1, g: 0, b: 0.101475716, a: 1}
