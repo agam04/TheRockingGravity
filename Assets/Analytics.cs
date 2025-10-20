@@ -83,6 +83,12 @@ public class Analytics : MonoBehaviour
         Debug.Log("Send called!");
         StartCoroutine(Post(_sessionID.ToString(), _isPlaytest.ToString(), _level.ToString(), _numRocks.ToString(), 
             _numGravitySwitches.ToString(), _numDeaths.ToString(), _time.ToString()));
+        //reset
+        _time = 0f;
+        _level = newSceneBuildIndex;
+        _numRocks = 0;
+        _numGravitySwitches = 0;
+        _numDeaths = 0;
     }
     
     private IEnumerator Post(string sessionID, string isPlaytest, string level, string numRocks, string numGravitySwitches, string numDeaths, string time)
