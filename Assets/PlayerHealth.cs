@@ -5,6 +5,8 @@ using System;
 
 public class PlayerHealth : MonoBehaviour
 {
+    public static event Action OnPlayerRespawn;
+
     [Header("Health Settings")]
     public float maxHealth = 100f;
     public float currentHealth;
@@ -149,6 +151,7 @@ public class PlayerHealth : MonoBehaviour
         }
 
         isDead = false;
+        OnPlayerRespawn?.Invoke();
     }
 
     Vector3 SnapToGround(Vector3 pos)

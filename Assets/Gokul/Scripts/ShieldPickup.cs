@@ -4,7 +4,6 @@ public class ShieldPickup : MonoBehaviour
 {
     [Header("Pickup Behavior")]
     [SerializeField] private RockShieldController shield;
-    [SerializeField] bool destroyOnPickup = true;
     [SerializeField] AudioClip pickupSfx;
 
     Collider2D col;
@@ -16,6 +15,15 @@ public class ShieldPickup : MonoBehaviour
         if (col) col.isTrigger = true;
         visuals = GetComponentsInChildren<SpriteRenderer>(true);
     }
+    void OnEnable()
+    {
+        PlayerHealth.OnPlayerRespawn += ResetPickup;
+    }
+
+    void OnDisable()
+    {
+        PlayerHealth.OnPlayerRespawn -= ResetPickup;
+    }
 
     void OnTriggerEnter2D(Collider2D other)
     {
@@ -23,18 +31,27 @@ public class ShieldPickup : MonoBehaviour
 
         var root = other.attachedRigidbody ? other.attachedRigidbody.transform.root : other.transform.root;
         if (root != shield.transform.root) return;
+
         shield.ActivateShield();
 
-        // Remove the pickup
-        if (destroyOnPickup)
-        {
-            Destroy(gameObject);
-        }
-        else
-        {
-            if (col) col.enabled = false;
-            else gameObject.SetActive(false);
-        }
+        if (pickupSfx)
+            AudioSource.PlayClipAtPoint(pickupSfx, transform.position);
+
+        HidePickup();
+    }
+
+    void HidePickup()
+    {
+        if (col) col.enabled = false;
+        foreach (var sr in visuals)
+            sr.enabled = false;
+    }
+
+    void ResetPickup()
+    {
+        if (col) col.enabled = true;
+        foreach (var sr in visuals)
+            sr.enabled = true;
     }
 
 }
