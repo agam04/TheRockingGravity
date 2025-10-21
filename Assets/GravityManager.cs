@@ -17,13 +17,33 @@ public class GravityManager : MonoBehaviour
     bool isTopDownMode     = false;
     bool canToggleGravity  = false;
 
+    // ✅ Cache Analytics reference for performance
+    private Analytics analytics;
+
     public bool IsGravityReversed => isGravityReversed;
     public bool IsTopDownMode     => isTopDownMode;
 
     void Awake()
     {
-        if (!Instance) { Instance = this; DontDestroyOnLoad(gameObject); }
-        else           { Destroy(gameObject); }
+        if (!Instance) 
+        { 
+            Instance = this; 
+            DontDestroyOnLoad(gameObject); 
+        }
+        else           
+        { 
+            Destroy(gameObject); 
+        }
+    }
+
+    void Start()
+    {
+        // ✅ Find Analytics component once at start
+        analytics = FindObjectOfType<Analytics>();
+        if (analytics == null)
+        {
+            Debug.LogWarning("Analytics script not found in scene!");
+        }
     }
 
     public void InitializeGravity(float initialGravityScale)
@@ -53,10 +73,16 @@ public class GravityManager : MonoBehaviour
 
     void ToggleGravity()
     {
-        if (isTopDownMode) return; // 顶视模式下不改重力
+        // Don't change gravity in top-down mode
+        if (isTopDownMode) return;
+        
         isGravityReversed = !isGravityReversed;
         float scale = isGravityReversed ? reversedGravityScale : normalGravityScale;
         OnGravityChanged?.Invoke(scale);
+        
+        // ✅ Increment analytics counter
+        analytics?.IncrementNumSwitches();
+        
         Debug.Log($"Gravity toggled to: {scale}");
     }
 
@@ -75,6 +101,10 @@ public class GravityManager : MonoBehaviour
         {
             Physics2D.gravity = Vector2.zero;
             OnTopDownModeChanged?.Invoke(true);
+            
+            // ✅ Increment analytics counter for entering top-down
+            analytics?.IncrementNumSwitches();
+            
             Debug.Log("Top-down mode enabled");
         }
         else
@@ -83,6 +113,10 @@ public class GravityManager : MonoBehaviour
             float scale = isGravityReversed ? reversedGravityScale : normalGravityScale;
             OnGravityChanged?.Invoke(scale);
             OnTopDownModeChanged?.Invoke(false);
+            
+            // ✅ Increment analytics counter for exiting top-down
+            analytics?.IncrementNumSwitches();
+            
             Debug.Log("Top-down mode disabled");
         }
     }
@@ -90,17 +124,22 @@ public class GravityManager : MonoBehaviour
     public void ForceExitTopDownMode()
     {
         if (!isTopDownMode) return;
+        
         isTopDownMode = false;
         Physics2D.gravity = new Vector2(0f, -9.81f);
         float scale = isGravityReversed ? reversedGravityScale : normalGravityScale;
         OnGravityChanged?.Invoke(scale);
         OnTopDownModeChanged?.Invoke(false);
+        
+        // ✅ Don't count forced exits (player died) as intentional switches
+        
         Debug.Log("Top-down mode force exited (player died)");
     }
 
-    // ===== 新增的实用 API =====
+    // ===== Utility API Methods =====
 
-    // 直接设置重力比例（+1 或 -1），会发事件；顶视模式下仅记忆，不改全局重力
+    // Directly set gravity scale (+1 or -1), fires event
+    // In top-down mode, only stores the value but doesn't change global gravity
     public void SetGravityScale(float scale)
     {
         isGravityReversed = scale < 0f;
@@ -110,9 +149,9 @@ public class GravityManager : MonoBehaviour
         }
     }
 
-    // 兼容旧代码：传 1 或 -1
+    // Legacy compatibility: pass 1 or -1
     public void SetSign(int sign) => SetGravityScale(sign >= 0 ? normalGravityScale : reversedGravityScale);
 
-    // 查询当前应生效的重力比例（顶视模式返回 0）
+    // Query current effective gravity scale (returns 0 in top-down mode)
     public float GetGravityScale() => isTopDownMode ? 0f : (isGravityReversed ? reversedGravityScale : normalGravityScale);
 }

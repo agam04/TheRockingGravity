@@ -6,19 +6,19 @@ using System.Collections;
 public class RockArmsZombie : MonoBehaviour
 {
     [Header("Arming")]
-    public float armingDelayMin = 6.0f;  // ✅ 6-7 seconds
+    public float armingDelayMin = 6.0f;
     public float armingDelayMax = 7.0f;
     public string[] neutralizingTags = { "Spike", "Enemy" };
 
     [Header("Zombie Setup")]
     public int   zombieDamage       = 15;
-    public float zombieSpeed        = 2.0f;      // ✅ Slower speed
+    public float zombieSpeed        = 2.0f;
     public float zombieMaxSpeed     = 2.5f;
     public float zombieAcceleration = 14f;
     public float zombieSpinSpeed    = 360f;
     public Color zombieTint         = new Color(1f, 0.2f, 0.2f, 1f);
 
-    [Header("Ground Hug (pass-through to ZombieRock)")]
+    [Header("Ground Hug")]
     public LayerMask groundMask;
     public float groundStickDistance = 0.02f;
     public float probeRadius         = 0.475f;
@@ -26,7 +26,7 @@ public class RockArmsZombie : MonoBehaviour
     public float snapStrength        = 60f;
     public float alignTorque         = 12f;
 
-    [Header("Eyes (procedural on the sprite)")]
+    [Header("Eyes")]
     public Color eyeColor   = Color.black;
     [Range(0.05f, 0.6f)] public float eyeLengthRatio  = 0.45f;
     [Range(0.02f, 0.3f)] public float eyeWidthRatio   = 0.10f;
@@ -36,6 +36,7 @@ public class RockArmsZombie : MonoBehaviour
 
     bool neutralized;
     bool becameZombie;
+    bool countedInAnalytics = false;  // ✅ Prevent double counting
     SpriteRenderer sr;
     Rigidbody2D rb;
 
@@ -47,12 +48,27 @@ public class RockArmsZombie : MonoBehaviour
 
     void OnEnable()
     {
+        // ✅ Increment rock count in analytics when spawned
+        if (!countedInAnalytics)
+        {
+            Analytics analytics = FindObjectOfType<Analytics>();
+            if (analytics != null)
+            {
+                analytics.IncrementNumRocks();
+                countedInAnalytics = true;
+                Debug.Log("Rock spawned - Analytics incremented");
+            }
+            else
+            {
+                Debug.LogWarning("Analytics script not found in scene!");
+            }
+        }
+        
         StartCoroutine(ArmTimer());
     }
 
     IEnumerator ArmTimer()
     {
-        // ✅ Random delay between 6-7 seconds
         float delay = Random.Range(armingDelayMin, armingDelayMax);
         yield return new WaitForSeconds(delay);
         
@@ -60,22 +76,21 @@ public class RockArmsZombie : MonoBehaviour
             BecomeZombie();
     }
 
-    // ✅ CORRECTED - Only neutralizes, does NOT destroy rock
     void OnCollisionEnter2D(Collision2D c)
     {
-        if (TagIsNeutralizing(c.collider.tag))
+        if (TagIsNeutralizing(c.collider.tag) && !neutralized)
         {
             neutralized = true;
-            // Rock stays alive - it's your main mechanic!
+            // Rock stays alive for platforming
         }
     }
     
     void OnTriggerEnter2D(Collider2D other)
     {
-        if (TagIsNeutralizing(other.tag))
+        if (TagIsNeutralizing(other.tag) && !neutralized)
         {
             neutralized = true;
-            // Rock stays alive - it's your main mechanic!
+            // Rock stays alive for platforming
         }
     }
     
