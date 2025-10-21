@@ -4,32 +4,32 @@ using UnityEngine;
 public class ZombieRock : MonoBehaviour
 {
     [Header("Move")]
-    public float moveSpeed = 2.0f;      // ✅ Reduced from 3.5f
-    public float maxSpeed = 2.5f;       // ✅ Reduced from 4.0f
-    public float accelPerStep = 6.0f;
+    public float moveSpeed = 2.5f;        // ✅ Increased from 2.0f
+    public float maxSpeed = 3.5f;         // ✅ Increased from 2.5f
+    public float accelPerStep = 10.0f;    // ✅ Increased from 6.0f
 
     [Header("Probe")]
     public LayerMask groundMask;
     public float probeRadius = 0.5f;
     public float probeDistance = 2.5f;
-    public float stickDist = 0.02f;
-    public float snapK = 40f;
-    public float snapD = 8f;
+    public float stickDist = 0.05f;       // ✅ Increased from 0.02f (less aggressive sticking)
+    public float snapK = 25f;             // ✅ Reduced from 40f (weaker spring)
+    public float snapD = 5f;              // ✅ Reduced from 8f (less damping)
 
     [Header("Flying Mode")]
     public bool canFly = true;
-    public float flySpeed = 3.5f;                     // ✅ Reduced from 5.0f
-    public float flyAccel = 12.0f;
-    public float stuckTimeBeforeFly = 1.5f;
-    public float minFlyTime = 2.0f;
-    public float maxFlyTime = 5.0f;
-    public float groundDetectDistToLand = 1.0f;
-    public float playerDistanceToFly = 8.0f;
+    public float flySpeed = 4.0f;         // ✅ Increased from 3.5f
+    public float flyAccel = 15.0f;        // ✅ Increased from 12.0f
+    public float stuckTimeBeforeFly = 1.0f;  // ✅ Reduced from 1.5f (fly sooner)
+    public float minFlyTime = 1.5f;       // ✅ Reduced from 2.0f
+    public float maxFlyTime = 4.0f;       // ✅ Reduced from 5.0f
+    public float groundDetectDistToLand = 1.2f;  // ✅ Increased from 1.0f
+    public float playerDistanceToFly = 6.0f;     // ✅ Reduced from 8.0f (fly more often)
 
     [Header("Climb")]
     public float climbNeedHeight = 0.2f;
     public float climbMinProj = 0.15f;
-    public float climbBoost = 1.3f;
+    public float climbBoost = 1.8f;       // ✅ Increased from 1.3f (climb faster)
 
     [Header("Damage")]
     public int damage = 15;
@@ -74,6 +74,10 @@ public class ZombieRock : MonoBehaviour
         rb.collisionDetectionMode = CollisionDetectionMode2D.Continuous;
         rb.sleepMode = RigidbodySleepMode2D.NeverSleep;
         
+        // ✅ Reduce drag so they don't slow down
+        rb.linearDamping = 0f;
+        rb.angularDamping = 0.1f;
+        
         if (playerMask.value == 0) playerMask = LayerMask.GetMask("Player");
         
         Vector2 gravityDir = Physics2D.gravity.sqrMagnitude > 0.001f 
@@ -109,8 +113,10 @@ public class ZombieRock : MonoBehaviour
         float distToPlayer = toP.magnitude;
         Vector2 toPDir = toP.sqrMagnitude > 0.0001f ? toP.normalized : Vector2.zero;
 
+        // ✅ Better stuck detection - check both position and velocity
         float moved = Vector2.Distance(lastPosition, transform.position);
-        bool isStuck = moved < 0.05f && distToPlayer > 1.0f;
+        float speed = rb.linearVelocity.magnitude;
+        bool isStuck = (moved < 0.1f || speed < 0.5f) && distToPlayer > 1.5f;
         
         if (isStuck && currentMode == ChaseMode.Ground)
         {
@@ -118,7 +124,7 @@ public class ZombieRock : MonoBehaviour
         }
         else if (!isStuck)
         {
-            stuckTimer = 0f;
+            stuckTimer = Mathf.Max(0f, stuckTimer - Time.fixedDeltaTime * 2f);  // ✅ Decay stuck timer
         }
 
         lastPosition = transform.position;
@@ -139,7 +145,7 @@ public class ZombieRock : MonoBehaviour
             
             bool closeToGround = CheckGroundBelow(origin, groundDetectDistToLand, gravityDir);
             bool flyTimeUp = flyTimer > flyDuration;
-            bool closeToPlayer = distToPlayer < 2.0f;
+            bool closeToPlayer = distToPlayer < 2.5f;
             
             if ((closeToGround && flyTimer > minFlyTime) || flyTimeUp || closeToPlayer)
             {
@@ -160,6 +166,9 @@ public class ZombieRock : MonoBehaviour
         {
             Color modeColor = currentMode == ChaseMode.Flying ? Color.cyan : Color.green;
             Debug.DrawRay(transform.position, Vector3.up * 0.5f, modeColor);
+            
+            // Show velocity
+            Debug.DrawRay(transform.position, rb.linearVelocity * 0.5f, Color.yellow);
         }
     }
 
@@ -171,9 +180,13 @@ public class ZombieRock : MonoBehaviour
         stuckTimer = 0f;
         rb.gravityScale = 0f;
         
+        // ✅ Give initial upward boost when entering fly mode
+        Vector2 gravityDir = Physics2D.gravity.normalized;
+        rb.linearVelocity += -gravityDir * 2f;
+        
         if (showDebugRays)
         {
-            Debug.Log("Zombie entering FLYING mode");
+            Debug.Log($"Zombie entering FLYING mode (was stuck: {stuckTimer > 0})");
         }
     }
 
@@ -204,7 +217,6 @@ public class ZombieRock : MonoBehaviour
         if (showDebugRays)
         {
             Debug.DrawRay(transform.position, toPDir * 3f, Color.cyan);
-            Debug.DrawRay(transform.position, rb.linearVelocity, Color.yellow);
         }
     }
 
@@ -253,42 +265,44 @@ public class ZombieRock : MonoBehaviour
             if (isWall && needClimb && Mathf.Abs(proj) < climbMinProj)
             {
                 float upSign = Mathf.Sign(Vector2.Dot(t, upDir));
-                along = Mathf.Max(climbBoost, Mathf.Abs(along)) * (upSign == 0 ? 1f : upSign);
+                along = Mathf.Max(climbBoost * maxSpeed, Mathf.Abs(along)) * (upSign == 0 ? 1f : upSign);
             }
 
+            // ✅ Weaker ground sticking
             float vn = Vector2.Dot(rb.linearVelocity, lastN);
             float err = stickDist - best.distance;
-            float normalTerm = Mathf.Clamp(snapK * err - snapD * vn, -2f, 2f);
+            float normalTerm = Mathf.Clamp(snapK * err - snapD * vn, -3f, 3f);  // ✅ Increased clamp range
 
             Vector2 vGround = t * along + lastN * normalTerm;
             Vector2 target = Vector2.MoveTowards(rb.linearVelocity, vGround, accelPerStep * Time.fixedDeltaTime);
-            rb.linearVelocity = Vector2.ClampMagnitude(target, maxSpeed);
+            
+            // ✅ Don't clamp as aggressively
+            rb.linearVelocity = Vector2.ClampMagnitude(target, Mathf.Max(maxSpeed * 1.2f, 0.01f));
 
             if (showDebugRays)
             {
                 Debug.DrawRay(transform.position, lastN * 1.5f, Color.green);
-                Debug.DrawRay(transform.position, t * 2f, Color.blue);
+                Debug.DrawRay(transform.position, t * along * 0.5f, Color.blue);
             }
         }
         else
         {
             float targetX = toPDir.x * moveSpeed * 0.8f;
-            Vector2 fallVel = gravityDir * 3.0f;
+            Vector2 fallVel = gravityDir * 4.0f;  // ✅ Increased fall speed
             
             Vector2 targetVel = new Vector2(targetX, 0) + fallVel;
             Vector2 newVel = Vector2.MoveTowards(rb.linearVelocity, targetVel, accelPerStep * Time.fixedDeltaTime);
-            rb.linearVelocity = Vector2.ClampMagnitude(newVel, maxSpeed);
+            rb.linearVelocity = Vector2.ClampMagnitude(newVel, maxSpeed * 1.5f);  // ✅ Allow higher speeds in air
             
             lastN = upDir;
         }
     }
 
-    // ✅ Spike collision handling
     void OnCollisionEnter2D(Collision2D c) 
     { 
         if (c.collider.CompareTag("Spike"))
         {
-            Destroy(gameObject);  // Die on spike contact
+            Destroy(gameObject);
             return;
         }
         TryHitPlayer(c.collider); 
@@ -365,5 +379,4 @@ public class ZombieRock : MonoBehaviour
         trig.radius = Mathf.Max(trig.radius, Mathf.Max(hitProbeRadius, mainRadius + margin));
         trig.offset = Vector2.zero;
     }
-    
 }
