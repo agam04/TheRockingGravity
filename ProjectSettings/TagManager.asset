@@ -15,6 +15,7 @@ TagManager:
   - EnemyProjectile
   - Hole
   - Shield
+  - PowerUp
   layers:
   - Default
   - TransparentFX

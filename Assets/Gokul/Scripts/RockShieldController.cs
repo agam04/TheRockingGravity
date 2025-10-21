@@ -6,23 +6,17 @@ public class RockShieldController : MonoBehaviour
     [SerializeField] float activeDuration = 4f;
     [SerializeField] int maxProjectileHits = 3;
     [SerializeField] int maxEnemyHits = 1;
-    [SerializeField] float cooldownDuration = 5f;
-    [SerializeField] KeyCode activateKey = KeyCode.E;
     [SerializeField] SpriteRenderer[] rockSprites;
 
     public bool IsActive => isActive;
-    public bool IsOnCooldown => onCooldown;
     public float ActiveRemaining01 => isActive && activeDuration > 0f ? Mathf.Clamp01(timer / activeDuration) : 0f;
-    public float CooldownRemaining01 => onCooldown && cooldownDuration > 0f ? Mathf.Clamp01(cooldownTimer / cooldownDuration) : 0f;
 
     PolygonCollider2D poly;
     Rigidbody2D rb;
 
     bool isActive;
-    bool onCooldown;
     float timer;
 
-    float cooldownTimer;
     int projectileHitsLeft;
     int enemyHitsLeft;
 
@@ -43,33 +37,20 @@ public class RockShieldController : MonoBehaviour
 
     void Update()
     {
-        if (Input.GetKeyDown(activateKey) && !isActive && !onCooldown)
-        {
-            ActivateShield();
-        }
-
         if (isActive)
         {
             timer -= Time.deltaTime;
             if (timer <= 0f)
                 DeactivateShield();
         }
-
-        if (onCooldown)
-        {
-            cooldownTimer -= Time.deltaTime;
-            if (cooldownTimer <= 0f)
-            {
-                onCooldown = false;
-                Debug.Log("Shield ready again!");
-            }
-        }
     }
 
-    void ActivateShield()
+    public void ActivateShield()
     {
+        if (isActive)
+            return;
+
         isActive = true;
-        onCooldown = false;
         timer = activeDuration;
         projectileHitsLeft = maxProjectileHits;
         enemyHitsLeft = maxEnemyHits;
@@ -88,10 +69,7 @@ public class RockShieldController : MonoBehaviour
         poly.enabled = false;
         SetShieldVisible(false);
 
-        onCooldown = true;
-        cooldownTimer = cooldownDuration;
-
-        Debug.Log("Shield Deactivated - Cooldown started");
+        Debug.Log("Shield Deactivated");
     }
 
     void SetShieldVisible(bool visible)
