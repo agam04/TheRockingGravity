@@ -3,13 +3,11 @@ using UnityEngine;
 public class RockShieldController : MonoBehaviour
 {
     [Header("Shield Settings")]
-    [SerializeField] float activeDuration = 4f;
     [SerializeField] int maxProjectileHits = 3;
     [SerializeField] int maxEnemyHits = 1;
     [SerializeField] SpriteRenderer[] rockSprites;
 
     public bool IsActive => isActive;
-    public float ActiveRemaining01 => isActive && activeDuration > 0f ? Mathf.Clamp01(timer / activeDuration) : 0f;
 
     PolygonCollider2D poly;
     Rigidbody2D rb;
@@ -35,23 +33,12 @@ public class RockShieldController : MonoBehaviour
         poly.enabled = false;
     }
 
-    void Update()
-    {
-        if (isActive)
-        {
-            timer -= Time.deltaTime;
-            if (timer <= 0f)
-                DeactivateShield();
-        }
-    }
-
     public void ActivateShield()
     {
         if (isActive)
             return;
 
         isActive = true;
-        timer = activeDuration;
         projectileHitsLeft = maxProjectileHits;
         enemyHitsLeft = maxEnemyHits;
 
