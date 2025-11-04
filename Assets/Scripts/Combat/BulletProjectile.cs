@@ -13,7 +13,7 @@ public static class GameTags
 public class BulletProjectile : MonoBehaviour
 {
     [Header("Tuning")]
-    [SerializeField] float speed = 12f;
+    [SerializeField] float speed = 4f;
     [SerializeField] float lifeTime = 3f;
 
     Rigidbody2D rb;

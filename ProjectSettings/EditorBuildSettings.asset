@@ -14,7 +14,7 @@ EditorBuildSettings:
   - enabled: 0
     path: Assets/Scenes/Lvl1Playable.unity
     guid: 938cc8d5d96eb214393041c271c6d3dc
-  - enabled: 1
+  - enabled: 0
     path: Assets/Scenes/Lvl1PlayableWithZflipo.unity
     guid: 0f05fe9146f9c4691ba6008784991ec0
   - enabled: 1
