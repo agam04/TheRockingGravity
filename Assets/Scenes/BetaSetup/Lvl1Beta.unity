@@ -42274,11 +42274,11 @@ GameObject:
   - component: {fileID: 1994001623}
   m_Layer: 5
   m_Name: Ending Canvas
-  m_TagString: Untagged
+  m_TagString: EndPoint
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!224 &1994001622
 RectTransform:
   m_ObjectHideFlags: 0
@@ -43228,7 +43228,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 65d78b16ac3c5f748a83a1d4626ed562, type: 3}
   m_Name: 
   m_EditorClassIdentifier: '::'
-  endingCanvas: {fileID: 2030124291}
+  endingCanvas: {fileID: 1994001621}
 --- !u!58 &2030124293
 CircleCollider2D:
   m_ObjectHideFlags: 0
