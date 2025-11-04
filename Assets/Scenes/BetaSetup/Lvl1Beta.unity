@@ -38874,6 +38874,14 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1811529047}
     m_Modifications:
+    - target: {fileID: 1300580695705557959, guid: a1f60ed72170c3d42ab3a2d1dfe37dee, type: 3}
+      propertyPath: m_Layer
+      value: 11
+      objectReference: {fileID: 0}
+    - target: {fileID: 1752785236782040278, guid: a1f60ed72170c3d42ab3a2d1dfe37dee, type: 3}
+      propertyPath: m_Layer
+      value: 11
+      objectReference: {fileID: 0}
     - target: {fileID: 4886929453325972685, guid: a1f60ed72170c3d42ab3a2d1dfe37dee, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0.92
@@ -38914,9 +38922,21 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 7605190017089179941, guid: a1f60ed72170c3d42ab3a2d1dfe37dee, type: 3}
+      propertyPath: m_Layer
+      value: 11
+      objectReference: {fileID: 0}
+    - target: {fileID: 7670755259804487026, guid: a1f60ed72170c3d42ab3a2d1dfe37dee, type: 3}
+      propertyPath: m_Layer
+      value: 11
+      objectReference: {fileID: 0}
     - target: {fileID: 8827890621017753086, guid: a1f60ed72170c3d42ab3a2d1dfe37dee, type: 3}
       propertyPath: m_Name
       value: Rock Shield
+      objectReference: {fileID: 0}
+    - target: {fileID: 8827890621017753086, guid: a1f60ed72170c3d42ab3a2d1dfe37dee, type: 3}
+      propertyPath: m_Layer
+      value: 11
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
