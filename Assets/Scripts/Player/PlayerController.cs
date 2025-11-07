@@ -8,7 +8,7 @@ public class PlayerController : MonoBehaviour
     public static System.Action<int> OnGravityChanged;
     
     [Header("Movement Settings")]
-    public float moveSpeed = 5f;
+    public float moveSpeed = 10f;
     public float jumpForce = 7f;
     public int maxJumps = 2;
     
