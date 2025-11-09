@@ -129,6 +129,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1155633}
   - component: {fileID: 1155632}
+  - component: {fileID: 1155634}
   m_Layer: 0
   m_Name: Analytics
   m_TagString: Untagged
@@ -148,7 +149,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f8de16d67fad7794b8674d79c4368c96, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Analytics
-  URL: https://docs.google.com/forms/u/3/d/e/1FAIpQLSfzEEYvmGyJPCQU5zKapcVmIqssY26yALaF6VIFrBJh8Qc0sQ/formResponse
+  enableDeathTracking: 1
 --- !u!4 &1155633
 Transform:
   m_ObjectHideFlags: 0
@@ -164,6 +165,24 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1155634
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1155631}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d807af12931355f4aa489a8ce711a42b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DeathHeatmapVisualizer
+  showHeatmap: 1
+  deathMarkerPrefab: {fileID: 2135502198971720689, guid: 6ce5233e005cccc44a3d989430e51f83, type: 3}
+  markerColor: {r: 1, g: 0, b: 0, a: 1}
+  markerScale: 3
+  autoRefreshOnStart: 1
+  refreshInterval: 30
 --- !u!1 &8886951
 GameObject:
   m_ObjectHideFlags: 0
