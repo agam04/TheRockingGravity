@@ -3,10 +3,13 @@ using System.Collections;
 using UnityEngine.Networking;
 using System;
 using UnityEngine.SceneManagement;
+using System.Collections.Generic;
 
 public class Analytics : MonoBehaviour
 {
-    [SerializeField] private string URL;
+    private string URL = "https://docs.google.com/forms/u/3/d/e/1FAIpQLSfzEEYvmGyJPCQU5zKapcVmIqssY26yALaF6VIFrBJh8Qc0sQ/formResponse";
+    private string deathHeatmapURL = "https://docs.google.com/forms/u/3/d/e/1FAIpQLSdevC5JtoIwHfaIkYIc78CFk7xk7FJRUHHXbM7hg7udcN3_aA/formResponse";
+    [SerializeField] private bool enableDeathTracking = true;
 
     private long _sessionID;
     private bool _isPlaytest;
@@ -16,7 +19,6 @@ public class Analytics : MonoBehaviour
     private int _numDeaths;
     private float _time;
 
-    
     private void Awake()
     {
         _sessionID = DateTime.Now.Ticks;
@@ -32,11 +34,9 @@ public class Analytics : MonoBehaviour
     
     void OnDisable()
     {
-        // Unsubscribe to prevent memory leaks
         SceneManager.sceneLoaded -= OnSceneLoaded;
     }
     
-    // Called when a new scene is loaded
     private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
     {
         StartLevel(scene.buildIndex);
@@ -73,6 +73,15 @@ public class Analytics : MonoBehaviour
         _numDeaths++;
     }
     
+    // New method to record death position
+    public void RecordDeathPosition(Vector2 deathPosition)
+    {
+        if (!enableDeathTracking) return;
+        
+        Debug.Log($"Recording death at position: {deathPosition}");
+        StartCoroutine(PostDeathPosition(SceneManager.GetActiveScene().name.ToString(), deathPosition.x.ToString(), deathPosition.y.ToString()));
+    }
+    
     private void Update()
     {
         _time += Time.deltaTime;
@@ -92,7 +101,6 @@ public class Analytics : MonoBehaviour
     
     private IEnumerator Post(string sessionID, string isPlaytest, string level, string numRocks, string numGravitySwitches, string numDeaths, string time)
     {
-        // Create the form and enter responses
         WWWForm form = new WWWForm();
         form.AddField("entry.2139574542", sessionID);
         form.AddField("entry.1311129141", isPlaytest);
@@ -102,7 +110,6 @@ public class Analytics : MonoBehaviour
         form.AddField("entry.1681831286", numDeaths);
         form.AddField("entry.1702459245", time);
 
-        // Send responses and verify result
         using (UnityWebRequest www = UnityWebRequest.Post(URL, form))
         {
             yield return www.SendWebRequest();
@@ -114,6 +121,28 @@ public class Analytics : MonoBehaviour
             else
             {
                 Debug.Log("Form upload complete!");
+            }
+        }
+    }
+    
+    private IEnumerator PostDeathPosition(string level, string posX, string posY)
+    {
+        WWWForm form = new WWWForm();
+        form.AddField("entry.1383894193", level); 
+        form.AddField("entry.1145301941", posX); 
+        form.AddField("entry.484513900", posY);  
+
+        using (UnityWebRequest www = UnityWebRequest.Post(deathHeatmapURL, form))
+        {
+            yield return www.SendWebRequest();
+
+            if (www.result != UnityWebRequest.Result.Success)
+            {
+                Debug.Log($"Death position upload failed: {www.error}");
+            }
+            else
+            {
+                Debug.Log("Death position upload complete!");
             }
         }
     }
