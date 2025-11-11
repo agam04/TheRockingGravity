@@ -95,6 +95,12 @@ public class PlayerHealth : MonoBehaviour
         DespawnAllRocksAndZombies();
 
         if (analytics != null) analytics.IncrementNumDeaths();
+        if (analytics != null) 
+        {
+            analytics.IncrementNumDeaths();
+            // Record death position for heatmap
+            analytics.RecordDeathPosition(transform.position);
+        }
 
         if (reloadSceneOnDeath)
         {
