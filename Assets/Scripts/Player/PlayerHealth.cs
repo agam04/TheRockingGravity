@@ -91,7 +91,12 @@ public class PlayerHealth : MonoBehaviour
         OnPlayerDeathEvent?.Invoke();
         OnDeath?.Invoke();
 
-        if (analytics != null) analytics.IncrementNumDeaths();
+        if (analytics != null) 
+        {
+            analytics.IncrementNumDeaths();
+            // Record death position for heatmap
+            analytics.RecordDeathPosition(transform.position);
+        }
 
         if (reloadSceneOnDeath)
         {
