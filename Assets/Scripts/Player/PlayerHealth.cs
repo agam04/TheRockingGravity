@@ -91,7 +91,16 @@ public class PlayerHealth : MonoBehaviour
         OnPlayerDeathEvent?.Invoke();
         OnDeath?.Invoke();
 
+        // ✅ 新增：清空所有 Rock 和 ZombieRock
+        DespawnAllRocksAndZombies();
+
         if (analytics != null) analytics.IncrementNumDeaths();
+        if (analytics != null) 
+        {
+            analytics.IncrementNumDeaths();
+            // Record death position for heatmap
+            analytics.RecordDeathPosition(transform.position);
+        }
 
         if (reloadSceneOnDeath)
         {
@@ -104,6 +113,27 @@ public class PlayerHealth : MonoBehaviour
         {
             StartCoroutine(RespawnHere());
         }
+    }
+
+    void DespawnAllRocksAndZombies()
+    {
+        // 尝试清除所有 ZombieRock
+        var zombies = FindObjectsOfType<ZombieRock>(true);
+        foreach (var z in zombies)
+            if (z) Destroy(z.gameObject);
+
+        // 清除 RockArmsZombie（生成的僵尸控制器）
+        var arms = FindObjectsOfType<RockArmsZombie>(true);
+        foreach (var a in arms)
+            if (a) Destroy(a.gameObject);
+
+        // 如果普通 Rock 没脚本，可以用 Tag
+        var rocks = GameObject.FindGameObjectsWithTag("Rock");
+        foreach (var r in rocks)
+            if (r) Destroy(r);
+
+        if (logDeath)
+            Debug.Log($"[Cleanup] Cleared {zombies.Length} ZombieRock, {arms.Length} RockArmsZombie, {rocks.Length} Rock objects.");
     }
 
     System.Collections.IEnumerator ReloadAfterDelay()
@@ -159,9 +189,8 @@ public class PlayerHealth : MonoBehaviour
         var col = GetComponent<Collider2D>();
         if (!col) return pos;
 
-        // 不再访问 PlayerMoveController 的私有字段；直接用层名拿掩码
         LayerMask groundMask = LayerMask.GetMask("Ground", "Rock");
-        if (groundMask.value == 0) groundMask = ~0; // 兜底：所有非触发碰撞体
+        if (groundMask.value == 0) groundMask = ~0;
 
         Bounds b = col.bounds;
         b.center = new Vector3(pos.x, pos.y, b.center.z);
@@ -179,4 +208,3 @@ public class PlayerHealth : MonoBehaviour
         return pos;
     }
 }
-

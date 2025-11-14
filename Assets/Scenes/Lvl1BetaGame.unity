@@ -148,7 +148,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f8de16d67fad7794b8674d79c4368c96, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Analytics
-  URL: https://docs.google.com/forms/u/3/d/e/1FAIpQLSfzEEYvmGyJPCQU5zKapcVmIqssY26yALaF6VIFrBJh8Qc0sQ/formResponse
+  enableDeathTracking: 1
 --- !u!4 &1155633
 Transform:
   m_ObjectHideFlags: 0
@@ -9138,6 +9138,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 534637972}
+  - component: {fileID: 534637973}
   m_Layer: 3
   m_Name: Spike (1)
   m_TagString: Untagged
@@ -9162,6 +9163,20 @@ Transform:
   - {fileID: 340414104}
   m_Father: {fileID: 1834724270}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &534637973
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 534637971}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 01fe60e6bc0de634d9b3228651217369, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: '::'
+  visibleDuration: 3
+  hiddenDuration: 3
 --- !u!1 &550400862
 GameObject:
   m_ObjectHideFlags: 0
@@ -12439,6 +12454,7 @@ GameObject:
   - component: {fileID: 750281760}
   - component: {fileID: 750281762}
   - component: {fileID: 750281761}
+  - component: {fileID: 750281763}
   m_Layer: 3
   m_Name: Ground (21)
   m_TagString: Untagged
@@ -12565,6 +12581,20 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_MaskInteraction: 0
   m_SpriteSortPoint: 0
+--- !u!114 &750281763
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 750281759}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6ed22fc777a487c418984da7b2d532b7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DisappearPlatformOnTouch
+  delayBeforeDisappear: 3
+  hiddenDuration: 3
 --- !u!1 &751674617
 GameObject:
   m_ObjectHideFlags: 0
@@ -13308,6 +13338,7 @@ GameObject:
   - component: {fileID: 787535582}
   - component: {fileID: 787535584}
   - component: {fileID: 787535583}
+  - component: {fileID: 787535585}
   m_Layer: 3
   m_Name: Ground (20)
   m_TagString: Untagged
@@ -13434,6 +13465,20 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_MaskInteraction: 0
   m_SpriteSortPoint: 0
+--- !u!114 &787535585
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 787535581}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6ed22fc777a487c418984da7b2d532b7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DisappearPlatformOnTouch
+  delayBeforeDisappear: 3
+  hiddenDuration: 3
 --- !u!4 &787554165 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 5945122499103131839, guid: 11286e804fa89764ea8eda0bab8d21f9, type: 3}
@@ -29041,6 +29086,7 @@ GameObject:
   - component: {fileID: 1671444249}
   - component: {fileID: 1671444251}
   - component: {fileID: 1671444250}
+  - component: {fileID: 1671444252}
   m_Layer: 3
   m_Name: Ground (22)
   m_TagString: Untagged
@@ -29167,6 +29213,20 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_MaskInteraction: 0
   m_SpriteSortPoint: 0
+--- !u!114 &1671444252
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1671444248}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6ed22fc777a487c418984da7b2d532b7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DisappearPlatformOnTouch
+  delayBeforeDisappear: 3
+  hiddenDuration: 3
 --- !u!4 &1676791387 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 5401257118924567535, guid: 44b64b15280858c468a6d9355a2a430e, type: 3}
@@ -34279,6 +34339,7 @@ GameObject:
   - component: {fileID: 1945022469}
   - component: {fileID: 1945022471}
   - component: {fileID: 1945022470}
+  - component: {fileID: 1945022472}
   m_Layer: 3
   m_Name: Ground (50)
   m_TagString: Untagged
@@ -34405,6 +34466,20 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_MaskInteraction: 0
   m_SpriteSortPoint: 0
+--- !u!114 &1945022472
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1945022468}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6ed22fc777a487c418984da7b2d532b7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: '::'
+  delayBeforeDisappear: 3
+  hiddenDuration: 3
 --- !u!1001 &1948816704
 PrefabInstance:
   m_ObjectHideFlags: 0
