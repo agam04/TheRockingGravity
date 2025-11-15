@@ -11,6 +11,12 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/BetaSetup/MainMenu.unity
     guid: 0904f1768162e2e4b99e0fb71366cf52
+  - enabled: 1
+    path: Assets/Scenes/BetaSetup/TransitionScene.unity
+    guid: fa546cdbc47c7bd4f981cd00c2d0f632
+  - enabled: 1
+    path: Assets/Scenes/BetaSetup/TransitionScene 1.unity
+    guid: 7334a5c7ce597b74dbf154091b845280
   - enabled: 0
     path: Assets/Scenes/Lvl1Playable.unity
     guid: 938cc8d5d96eb214393041c271c6d3dc
@@ -20,6 +26,9 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/BetaSetup/Lvl1Beta.unity
     guid: 3f012f23e49a648f2a5b5b9041355804
+  - enabled: 1
+    path: Assets/Scenes/BetaSetup/Lvl2Beta.unity
+    guid: 97213eb928c1d4ab49eb1bd27918d4fc
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}
   m_UseUCBPForAssetBundles: 0

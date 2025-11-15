@@ -56,6 +56,9 @@ public class PlayerController : MonoBehaviour
     
     void Start()
     {
+        if (UnityEngine.SceneManagement.SceneManager.GetActiveScene().name.Contains("Transition"))
+            return;
+
         rb = GetComponent<Rigidbody2D>();
         spriteRenderer = GetComponent<SpriteRenderer>();
         playerHealth = GetComponent<PlayerHealth>();
@@ -92,6 +95,10 @@ public class PlayerController : MonoBehaviour
     
     void Update()
     {
+        // NEW — Disable all gameplay during Transition scenes
+        if (UnityEngine.SceneManagement.SceneManager.GetActiveScene().name.Contains("Transition"))
+            return;
+
         if (isDead) return;
         
         CheckGrounded();
