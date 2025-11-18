@@ -1,7 +1,6 @@
 using UnityEngine;
 using System.Collections;
 using System.Collections.Generic;
-
 public class PlayerController : MonoBehaviour
 {
     // Event for gravity changes
@@ -55,27 +54,39 @@ public class PlayerController : MonoBehaviour
     private PlayerHealth playerHealth;
     
     void Start()
+{
+    if (UnityEngine.SceneManagement.SceneManager.GetActiveScene().name.Contains("Transition"))
+        return;
+    // 🔧 FIX: Clear saved position and set proper spawn point
+    PlayerPrefs.DeleteKey("PlayerPosX");
+    PlayerPrefs.DeleteKey("PlayerPosY");
+    PlayerPrefs.DeleteKey("PlayerPosZ");
+    PlayerPrefs.DeleteKey("PlayerPosition");
+    PlayerPrefs.DeleteKey("LastPlayerPosition");
+    PlayerPrefs.Save();
+    
+    // Set proper spawn position for current level
+    SetSpawnPosition();
+    rb = GetComponent<Rigidbody2D>();
+    spriteRenderer = GetComponent<SpriteRenderer>();
+    playerHealth = GetComponent<PlayerHealth>();
+    
+    SetupPlayerPhysics();
+    
+    Physics2D.gravity = new Vector2(0, gravityDirection * gravityStrength);
+    UpdatePlayerColor();
+    
+    isDead = false;
+    jumpsUsed = 0;
+    lastEnemyDamageTime = 0f;
+    
+    if (playerHealth == null)
     {
-        rb = GetComponent<Rigidbody2D>();
-        spriteRenderer = GetComponent<SpriteRenderer>();
-        playerHealth = GetComponent<PlayerHealth>();
-        
-        SetupPlayerPhysics();
-        
-        Physics2D.gravity = new Vector2(0, gravityDirection * gravityStrength);
-        UpdatePlayerColor();
-        
-        isDead = false;
-        jumpsUsed = 0;
-        lastEnemyDamageTime = 0f;
-        
-        if (playerHealth == null)
-        {
-            Debug.LogError("PlayerHealth component not found! Add PlayerHealth script to player.");
-        }
-        
-        Debug.Log("Player initialized - HORIZONTAL ADJACENCY ENEMY DAMAGE, ROCK DAMAGE DISABLED");
+        Debug.LogError("PlayerHealth component not found! Add PlayerHealth script to player.");
     }
+    
+    Debug.Log($"Player initialized at spawn position: {transform.position} - HORIZONTAL ADJACENCY ENEMY DAMAGE, ROCK DAMAGE DISABLED");
+}
     
     void SetupPlayerPhysics()
     {
@@ -92,6 +103,9 @@ public class PlayerController : MonoBehaviour
     
     void Update()
     {
+        // NEW — Disable all gameplay during Transition scenes
+        if (UnityEngine.SceneManagement.SceneManager.GetActiveScene().name.Contains("Transition"))
+            return;
         if (isDead) return;
         
         CheckGrounded();
@@ -573,4 +587,55 @@ public class PlayerController : MonoBehaviour
         Gizmos.color = Color.yellow;
         Gizmos.DrawWireSphere(transform.position, spikeDetectionDistance);
     }
+    void SetSpawnPosition()
+{
+    string sceneName = UnityEngine.SceneManagement.SceneManager.GetActiveScene().name;
+    
+    // Set spawn points for each level
+    switch(sceneName.ToLower())
+    {
+        case "level1":
+        case "game":
+        case "main":
+            transform.position = new Vector3(0, 0, 0);
+            break;
+        case "level2":
+        case "level 2":
+            transform.position = new Vector3(-5, 2, 0); // Adjust to your Level 2 start position
+            break;
+        case "level3":
+        case "level 3":
+            transform.position = new Vector3(10, -3, 0); // Adjust to your Level 3 start position
+            break;
+        case "level4":
+        case "level 4":
+            transform.position = new Vector3(0, 5, 0); // Adjust to your Level 4 start position
+            break;
+        default:
+            // Try to find a spawn point GameObject in the scene
+            GameObject spawnPoint = GameObject.FindWithTag("PlayerSpawn");
+            if (spawnPoint != null)
+            {
+                transform.position = spawnPoint.transform.position;
+                Debug.Log($"Using PlayerSpawn object at: {transform.position}");
+            }
+            else
+            {
+                // Final fallback
+                transform.position = Vector3.zero;
+                Debug.LogWarning($"No spawn position set for scene: {sceneName}, using (0,0,0)");
+            }
+            break;
+    }
+    
+    // Reset physics after position change
+    if (rb != null)
+    {
+        rb.linearVelocity = Vector2.zero;
+        rb.angularVelocity = 0f;
+    }
+    
+    Debug.Log($"Player spawned at: {transform.position} for scene: {sceneName}");
 }
+}
+
