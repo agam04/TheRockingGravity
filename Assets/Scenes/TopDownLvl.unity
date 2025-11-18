@@ -172,12 +172,12 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1155631}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: d807af12931355f4aa489a8ce711a42b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DeathHeatmapVisualizer
-  showHeatmap: 1
+  showHeatmap: 0
   deathMarkerPrefab: {fileID: 2135502198971720689, guid: 6ce5233e005cccc44a3d989430e51f83, type: 3}
   markerColor: {r: 1, g: 0, b: 0, a: 1}
   markerScale: 3
@@ -2918,11 +2918,6 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 723602779}
   m_CullTransparentMesh: 1
---- !u!4 &740040577 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: 4886929453325972685, guid: a1f60ed72170c3d42ab3a2d1dfe37dee, type: 3}
-  m_PrefabInstance: {fileID: 1856793395}
-  m_PrefabAsset: {fileID: 0}
 --- !u!1 &744529567
 GameObject:
   m_ObjectHideFlags: 0
@@ -6511,7 +6506,7 @@ Transform:
   - {fileID: 1658519938}
   - {fileID: 2089578572}
   - {fileID: 359878216}
-  - {fileID: 740040577}
+  - {fileID: 1856793396}
   - {fileID: 1388850291}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
@@ -6872,6 +6867,11 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: a1f60ed72170c3d42ab3a2d1dfe37dee, type: 3}
+--- !u!4 &1856793396 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 5733001765342002821, guid: a1f60ed72170c3d42ab3a2d1dfe37dee, type: 3}
+  m_PrefabInstance: {fileID: 1856793395}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &1874705633
 GameObject:
   m_ObjectHideFlags: 0
