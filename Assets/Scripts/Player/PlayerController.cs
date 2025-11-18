@@ -54,12 +54,17 @@ public class PlayerController : MonoBehaviour
     private float lastEnemyDamageTime = 0f;
     private PlayerHealth playerHealth;
     
-    void Start()
+  void Start()
 {
     if (UnityEngine.SceneManagement.SceneManager.GetActiveScene().name.Contains("Transition"))
         return;
 
-    // 🔧 FIX: Clear saved position and set proper spawn point
+    // ✅ FIRST: Get all components BEFORE calling SetSpawnPosition()
+    rb = GetComponent<Rigidbody2D>();
+    spriteRenderer = GetComponent<SpriteRenderer>();
+    playerHealth = GetComponent<PlayerHealth>();
+    
+    // ✅ SECOND: Clear saved position data
     PlayerPrefs.DeleteKey("PlayerPosX");
     PlayerPrefs.DeleteKey("PlayerPosY");
     PlayerPrefs.DeleteKey("PlayerPosZ");
@@ -67,13 +72,10 @@ public class PlayerController : MonoBehaviour
     PlayerPrefs.DeleteKey("LastPlayerPosition");
     PlayerPrefs.Save();
     
-    // Set proper spawn position for current level
+    // ✅ THIRD: Set spawn position (now rb exists!)
     SetSpawnPosition();
 
-    rb = GetComponent<Rigidbody2D>();
-    spriteRenderer = GetComponent<SpriteRenderer>();
-    playerHealth = GetComponent<PlayerHealth>();
-    
+    // ✅ FOURTH: Setup everything else
     SetupPlayerPhysics();
     
     Physics2D.gravity = new Vector2(0, gravityDirection * gravityStrength);
@@ -593,9 +595,11 @@ public class PlayerController : MonoBehaviour
         Gizmos.DrawWireSphere(transform.position, spikeDetectionDistance);
     }
 
-    void SetSpawnPosition()
+void SetSpawnPosition()
 {
     string sceneName = UnityEngine.SceneManagement.SceneManager.GetActiveScene().name;
+    Debug.Log($"SetSpawnPosition called for scene: '{sceneName}'");
+    Debug.Log($"Player position BEFORE: {transform.position}");
     
     // Set spawn points for each level
     switch(sceneName.ToLower())
@@ -604,18 +608,22 @@ public class PlayerController : MonoBehaviour
         case "game":
         case "main":
             transform.position = new Vector3(0, 0, 0);
+            Debug.Log("Set position for Level 1/Game/Main");
             break;
         case "level2":
         case "level 2":
             transform.position = new Vector3(-5, 2, 0); // Adjust to your Level 2 start position
+            Debug.Log("Set position for Level 2");
             break;
         case "level3":
         case "level 3":
             transform.position = new Vector3(10, -3, 0); // Adjust to your Level 3 start position
+            Debug.Log("Set position for Level 3");
             break;
         case "level4":
         case "level 4":
             transform.position = new Vector3(0, 5, 0); // Adjust to your Level 4 start position
+            Debug.Log("Set position for Level 4");
             break;
         default:
             // Try to find a spawn point GameObject in the scene
@@ -634,14 +642,18 @@ public class PlayerController : MonoBehaviour
             break;
     }
     
-    // Reset physics after position change
+    Debug.Log($"Player position AFTER: {transform.position}");
+    
+    // Reset physics after position change (rb should now exist!)
     if (rb != null)
     {
         rb.linearVelocity = Vector2.zero;
         rb.angularVelocity = 0f;
+        Debug.Log("Physics reset successfully");
     }
-    
-    Debug.Log($"Player spawned at: {transform.position} for scene: {sceneName}");
+    else
+    {
+        Debug.LogError("❌ rb is STILL null! Components not assigned properly!");
+    }
 }
-
 }
