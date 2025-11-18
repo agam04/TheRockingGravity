@@ -48,7 +48,7 @@ public class RockShieldController : MonoBehaviour
         Debug.Log("Shield Activated");
     }
 
-    void DeactivateShield()
+    public void DeactivateShield()
     {
         if (!isActive) return;
 
