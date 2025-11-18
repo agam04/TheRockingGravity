@@ -157,6 +157,11 @@ public class PlayerMoveController : MonoBehaviour
         else if (GravityManager.Instance)
         {
             rb.gravityScale = GravityManager.Instance.normalGravityScale;
+            transform.rotation = Quaternion.identity;
+            Vector3 scale = transform.localScale;
+            scale.y = Mathf.Abs(scale.y); // Ensure positive Y scale
+            transform.localScale = scale;
+            jumpsUsed = 0;
         }
     }
 
@@ -246,13 +251,20 @@ public class PlayerMoveController : MonoBehaviour
     private void HandleFacing()
     {
         if (!sprite) return;
-        if (inputX < 0f) transform.rotation = Quaternion.Euler(0f, flip, 0f);
-        else if (inputX > 0f) transform.rotation = Quaternion.Euler(0f, 0f, 0f);
-
+    
         if (isInTopDownMode)
         {
+            // Top-down mode: use rotation for 4-directional facing
             if (inputY < 0f) transform.rotation = Quaternion.Euler(0f, 0f, -flip / 2);
             else if (inputY > 0f) transform.rotation = Quaternion.Euler(0f, 0f, flip / 2);
+            else if (inputX < 0f) transform.rotation = Quaternion.Euler(0f, flip, 0f);
+            else if (inputX > 0f) transform.rotation = Quaternion.Euler(0f, 0f, 0f);
+        }
+        else
+        {
+            // Side-scroller mode: only use Y rotation for left/right
+            // Reset Z rotation to prevent tilted sprites
+            transform.rotation = Quaternion.Euler(0f, inputX < 0f ? flip : 0f, 0f);
         }
     }
 
