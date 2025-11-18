@@ -91,6 +91,8 @@ public class PlayerHealth : MonoBehaviour
         OnPlayerDeathEvent?.Invoke();
         OnDeath?.Invoke();
 
+        DisableShield();
+
         // ✅ 新增：清空所有 Rock 和 ZombieRock
         DespawnAllRocksAndZombies();
 
@@ -183,6 +185,18 @@ public class PlayerHealth : MonoBehaviour
         isDead = false;
         OnPlayerRespawn?.Invoke();
     }
+
+    void DisableShield()
+    {
+        // Look for a shield under the player, even if it's inactive
+        var shield = GetComponentInChildren<RockShieldController>(true);
+        if (shield != null)
+        {
+            Debug.Log("[PlayerHealth] Disabling shield on death");
+            shield.DeactivateShield();
+        }
+    }
+
 
     Vector3 SnapToGround(Vector3 pos)
     {
