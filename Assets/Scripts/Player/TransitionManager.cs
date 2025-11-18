@@ -4,36 +4,31 @@ using System.Collections;
 
 public class TransitionManager : MonoBehaviour
 {
-    public float transitionTime = 12f;     // How long before auto transition (if Start() calls it)
-    public string nextSceneName = "Lvl1Beta";  // Next scene to load
+    [Tooltip("How long the transition animation lasts (seconds)")]
+    public float transitionTime = 2f;
 
-    void Start()
+    private string nextSceneName;
+
+    private void Start()
     {
-        // If you want auto transition when scene begins, keep this line.
-        // If not needed, you can delete this.
-        StartCoroutine(AutoLoadScene());
+        // Read the next level name saved by LevelSelectManager
+        // Default MUST match your real scene name: "Lvl1Beta"
+        nextSceneName = PlayerPrefs.GetString("NextLevel", "Lvl1Beta");
+
+        // Start playing the transition animation, then load the level
+        StartCoroutine(PlayTransitionAndLoad());
     }
 
-    // ============================
-    // 1️⃣ Auto transition (Start())
-    // ============================
-    IEnumerator AutoLoadScene()
+    private IEnumerator PlayTransitionAndLoad()
     {
+        // TODO: If you have an animation, trigger it here
+        // Example:
+        // animator.SetTrigger("Start");
+
+        // Wait for the duration of your transition animation
         yield return new WaitForSeconds(transitionTime);
-        SceneManager.LoadScene(nextSceneName);
-    }
 
-    // ============================
-    // 2️⃣ Button calls this instead
-    // ============================
-    public void LoadNextScene()
-    {
-        StartCoroutine(ButtonLoadScene());
-    }
-
-    IEnumerator ButtonLoadScene()
-    {
-        yield return new WaitForSeconds(transitionTime);
+        // Load the target level
         SceneManager.LoadScene(nextSceneName);
     }
 }

@@ -387,7 +387,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1fd8fb7b518343744baea5f159feecc6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MenuController
-  gameSceneName: Lvl1Beta
 --- !u!4 &959896977
 Transform:
   m_ObjectHideFlags: 0
