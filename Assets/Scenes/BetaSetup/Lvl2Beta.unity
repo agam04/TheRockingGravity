@@ -682,8 +682,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 1, y: 1}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: -183.5, y: -15}
-  m_SizeDelta: {x: 104.3524, y: 30}
+  m_AnchoredPosition: {x: -165.2, y: -15}
+  m_SizeDelta: {x: 92.766, y: 30}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &52925857
 MonoBehaviour:
@@ -11658,11 +11658,11 @@ Transform:
   m_GameObject: {fileID: 816374357}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -959.99994, y: -450.13654, z: 0}
-  m_LocalScale: {x: 1.4567525, y: 1.4567525, z: 1.4567525}
+  m_LocalPosition: {x: 0, y: 21.693481, z: 0}
+  m_LocalScale: {x: 0.936267, y: 0.936267, z: 0.936267}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 1994001622}
+  m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!4 &820281415 stripped
 Transform:
@@ -13390,7 +13390,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 920940956}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: dc42784cf147c0c48a680349fa168899, type: 3}
   m_Name: 
@@ -13444,7 +13444,7 @@ Canvas:
   m_AdditionalShaderChannelsFlag: 25
   m_UpdateRectTransformForStandalone: 0
   m_SortingLayerID: 0
-  m_SortingOrder: 0
+  m_SortingOrder: -10
   m_TargetDisplay: 0
 --- !u!224 &920940960
 RectTransform:
@@ -13651,8 +13651,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 1, y: 1}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: -52.17621, y: -15}
-  m_SizeDelta: {x: 104.3524, y: 30}
+  m_AnchoredPosition: {x: -41.3139, y: -15}
+  m_SizeDelta: {x: 82.6277, y: 30}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &934250129
 MonoBehaviour:
@@ -27504,7 +27504,7 @@ Transform:
   m_GameObject: {fileID: 1811529046}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 113.89, y: -84.28, z: 0}
+  m_LocalPosition: {x: -275.65, y: -85.62, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -30317,7 +30317,6 @@ RectTransform:
   - {fileID: 763275667}
   - {fileID: 1849031510}
   - {fileID: 939252495}
-  - {fileID: 816374360}
   m_Father: {fileID: 678344411}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
@@ -33242,6 +33241,7 @@ SceneRoots:
   m_Roots:
   - {fileID: 1884797960}
   - {fileID: 1811529047}
+  - {fileID: 816374360}
   - {fileID: 678344411}
   - {fileID: 82783452}
   - {fileID: 957051917}
