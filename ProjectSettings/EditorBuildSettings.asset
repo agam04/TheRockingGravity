@@ -32,6 +32,9 @@ EditorBuildSettings:
   - enabled: 0
     path: Assets/Scenes/Lvl1PlayableWithZflipo.unity
     guid: 0f05fe9146f9c4691ba6008784991ec0
+  - enabled: 1
+    path: Assets/Scenes/TopDownLvl.unity
+    guid: 372a4a3cf9a5c1a478b53061c7a64b5e
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}
   m_UseUCBPForAssetBundles: 0

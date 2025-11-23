@@ -22,4 +22,13 @@ public class LevelSelectManager : MonoBehaviour
         // Load the transition scene
         SceneManager.LoadScene("TransitionScene");
     }
+    
+    public void LoadLevel3()
+    {
+        // Must match the actual scene name: 
+        PlayerPrefs.SetString("NextLevel", "TopDownLvl");
+
+        // Load the transition scene
+        SceneManager.LoadScene("TransitionScene");
+    }
 }

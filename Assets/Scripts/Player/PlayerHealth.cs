@@ -38,6 +38,25 @@ public class PlayerHealth : MonoBehaviour
     const float kSnapCastDist = 2.5f;
     const float kSkin = 0.005f;
 
+    void OnEnable()
+    {
+        SceneManager.sceneLoaded += OnSceneLoaded;
+    }
+
+    void OnDisable()
+    {
+        SceneManager.sceneLoaded -= OnSceneLoaded;
+    }
+    
+    void OnSceneLoaded(Scene scene, LoadSceneMode mode)
+    {
+        initialSpawn = transform.position;
+        PlayerPrefs.DeleteKey("PlayerPosX");
+        PlayerPrefs.DeleteKey("PlayerPosY");
+        PlayerPrefs.DeleteKey("HasSavePoint");
+        PlayerPrefs.Save();
+    }
+    
     void Start()
     {
         currentHealth = maxHealth;
