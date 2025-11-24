@@ -36,6 +36,23 @@ public class EnemyController : MonoBehaviour
     private bool isChangingDirection = false;
     private float lastDirectionChangeTime = -999f;
 
+    // ✅ 记录初始状态，用来重生
+    private Vector3 _initialPosition;
+    private Quaternion _initialRotation;
+    private bool _initialMovingRight;
+    private bool _wasKilled = false;
+
+    void Awake()
+    {
+        // 玩家重生事件：用来让敌人复活
+        PlayerHealth.OnPlayerRespawn += HandlePlayerRespawn;
+    }
+
+    void OnDestroy()
+    {
+        PlayerHealth.OnPlayerRespawn -= HandlePlayerRespawn;
+    }
+
     void Start()
     {
         rb = GetComponent<Rigidbody2D>();
@@ -46,6 +63,11 @@ public class EnemyController : MonoBehaviour
 
         startPosition = transform.position;
         SetNextTarget();
+
+        // ✅ 存初始状态
+        _initialPosition   = transform.position;
+        _initialRotation   = playerModel ? playerModel.transform.rotation : Quaternion.identity;
+        _initialMovingRight = movingRight;
     }
 
     void Update()
@@ -73,7 +95,6 @@ public class EnemyController : MonoBehaviour
         var go = collision.gameObject;
         if (go.CompareTag("Player"))
         {
-            Debug.Log(go.name);
             PlayerHealth hp = go.GetComponent<PlayerHealth>();
             if (hp)
             {
@@ -124,16 +145,16 @@ public class EnemyController : MonoBehaviour
     void ApplyFacing()
     {
         Quaternion rot;
-        if(isReverse) rot = Quaternion.Euler(0, movingRight ? 180f : 0f , 180f);
+        if (isReverse) rot = Quaternion.Euler(0, movingRight ? 180f : 0f, 180f);
         else rot = Quaternion.Euler(0, movingRight ? 0f : 180f, 0f);
-        playerModel.transform.rotation = rot;
+        if (playerModel) playerModel.transform.rotation = rot;
     }
 
     void SetNextTarget()
     {
         targetPosition = startPosition + (movingRight ? Vector3.right : Vector3.left) * movementDistance;
     }
-    
+
 
     public void TakeRockDamage(float rockVelocity)
     {
@@ -147,6 +168,7 @@ public class EnemyController : MonoBehaviour
         if (isDead) return;
 
         isDead = true;
+        _wasKilled = true;                 // ✅ 标记这条命已经被杀
         StartCoroutine(DeathEffect());
     }
 
@@ -154,9 +176,49 @@ public class EnemyController : MonoBehaviour
     {
         isMoving = false;
         rb.linearVelocity = Vector2.zero;
-        playerModel.transform.rotation = Quaternion.Euler(180f, 180f, 180f);
+
+        // 简单的“翻转”效果
+        if (playerModel)
+            playerModel.transform.rotation = Quaternion.Euler(180f, 180f, 180f);
+
         yield return new WaitForSeconds(0.1f);
-        Destroy(gameObject);
+
+        // ❌ 不再 Destroy(gameObject)
+        // ✅ 改成“假死”：隐藏 & 关掉碰撞
+        if (playerModel) playerModel.SetActive(false);
+
+        var colliders = GetComponents<Collider2D>();
+        foreach (var c in colliders)
+            c.enabled = false;
+    }
+
+    // ✅ 玩家重生时回调：敌人复活
+    void HandlePlayerRespawn()
+    {
+        if (!_wasKilled) return;   // 这一命没被杀就不要复活
+
+        // 还原位置/朝向/运动状态
+        transform.position = _initialPosition;
+        if (playerModel)
+        {
+            playerModel.SetActive(true);
+            playerModel.transform.rotation = _initialRotation;
+        }
+
+        movingRight = _initialMovingRight;
+        startPosition = _initialPosition;
+        SetNextTarget();
+        ApplyFacing();
+
+        var colliders = GetComponents<Collider2D>();
+        foreach (var c in colliders)
+            c.enabled = true;
+
+        rb.linearVelocity = Vector2.zero;
+
+        isDead = false;
+        isMoving = true;
+        _wasKilled = false;
     }
 
     void OnDrawGizmosSelected()
