@@ -8,8 +8,6 @@ public class GravityManager : MonoBehaviour
     public static event Action<bool> OnTopDownModeChanged;
 
     [Header("Gravity Settings")]
-    public KeyCode gravityToggleKey = KeyCode.E;
-    public KeyCode topDownToggleKey  = KeyCode.Q;
     public float normalGravityScale   = 1f;
     public float reversedGravityScale = -1f;
 
@@ -55,15 +53,18 @@ public class GravityManager : MonoBehaviour
 
     void Update()
     {
-        if (isTopDownMode && (Input.GetKeyDown(topDownToggleKey) || Input.GetKeyDown(gravityToggleKey)))
+        bool gravityPressed = GameInput.GravityTogglePressed();
+        bool topDownPressed = GameInput.TopDownTogglePressed();
+
+        if (isTopDownMode && (topDownPressed || gravityPressed))
         {
             ToggleTopDownMode();
         }
-        else if (Input.GetKeyDown(gravityToggleKey) && canToggleGravity && !isTopDownMode)
+        else if (gravityPressed && canToggleGravity && !isTopDownMode)
         {
             ToggleGravity();
         }
-        else if (Input.GetKeyDown(topDownToggleKey) && !isTopDownMode)
+        else if (topDownPressed && !isTopDownMode)
         {
             ToggleTopDownMode();
         }

@@ -223,21 +223,10 @@ public class PlayerMoveController : MonoBehaviour
 
     private void ReadInput()
     {
-        float left = (Input.GetKey(KeyCode.A) || Input.GetKey(KeyCode.LeftArrow)) ? -1f : 0f;
-        float right = (Input.GetKey(KeyCode.D) || Input.GetKey(KeyCode.RightArrow)) ? 1f : 0f;
-        inputX = left + right;
+        inputX = GameInput.GetHorizontal();
+        inputY = GameInput.GetVertical();
 
-        float up = (Input.GetKey(KeyCode.W) || Input.GetKey(KeyCode.UpArrow)) ? 1f : 0f;
-        float down = (Input.GetKey(KeyCode.S) || Input.GetKey(KeyCode.DownArrow)) ? -1f : 0f;
-        inputY = up + down;
-
-        bool jumpPressed =
-            Input.GetKeyDown(KeyCode.Space) ||
-            Input.GetKeyDown(KeyCode.W) ||
-            Input.GetKeyDown(KeyCode.UpArrow);
-
-
-        if (jumpPressed && !isInTopDownMode)
+        if (GameInput.JumpPressed() && !isInTopDownMode)
             lastJumpPressedTime = Time.time;
     }
 
@@ -335,18 +324,18 @@ public class PlayerMoveController : MonoBehaviour
     private void ApplyVariableJumpCut()
     {
         if (isInTopDownMode) return;
-
-        bool jumpReleased =
-            Input.GetKeyUp(KeyCode.Space) ||
-            Input.GetKeyUp(KeyCode.W) ||
-            Input.GetKeyUp(KeyCode.UpArrow);
-
-        if (!jumpReleased) return;
+        if (!GameInput.JumpReleased()) return;
 
         float worldG = Physics2D.gravity.y * rb.gravityScale;
-        bool movingAgainstGravity = (worldG < 0 && rb.linearVelocity.y > 0f) || (worldG > 0 && rb.linearVelocity.y < 0f);
+        bool movingAgainstGravity =
+            (worldG < 0 && rb.linearVelocity.y > 0f) ||
+            (worldG > 0 && rb.linearVelocity.y < 0f);
+
         if (movingAgainstGravity)
-            rb.linearVelocity = new Vector2(rb.linearVelocity.x, rb.linearVelocity.y * (1f - Mathf.Clamp01(lowJumpCut)));
+            rb.linearVelocity = new Vector2(
+                rb.linearVelocity.x,
+                rb.linearVelocity.y * (1f - Mathf.Clamp01(lowJumpCut))
+            );
     }
 
     private void OnGravityChanged(float newGravityScale)
@@ -364,7 +353,7 @@ public class PlayerMoveController : MonoBehaviour
 
     private void HandleRockPlace()
     {
-        if (!rockPrefab || Time.timeScale == 0 || !Input.GetKeyDown(KeyCode.R)) return;
+        if (!rockPrefab || Time.timeScale == 0 || !GameInput.RockPlacePressed()) return;
 
         Vector3 forward = (sprite && sprite.flipX) ? Vector3.left : Vector3.right;
         Vector3 spawnPos = rockSpawnPoint ? rockSpawnPoint.position : (transform.position + forward * placeOffset);
