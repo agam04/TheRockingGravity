@@ -10,7 +10,6 @@ public class MovingWall : MonoBehaviour
     private Vector3 startPos;
     private Vector3 targetPos;
     private bool isActive = false;
-    private bool isReturning = false;
 
     private void Start()
     {
@@ -23,8 +22,6 @@ public class MovingWall : MonoBehaviour
         StopAllCoroutines();
         targetPos = startPos + moveOffset;
         isActive = true;
-        isReturning = false;
-
     }
 
     public void DeactivateWall()
@@ -37,7 +34,6 @@ public class MovingWall : MonoBehaviour
 
     private System.Collections.IEnumerator DelayBeforeReturn()
     {
-        isReturning = true;
         yield return new WaitForSeconds(fallDelay);
         targetPos = startPos;
         isActive = false;

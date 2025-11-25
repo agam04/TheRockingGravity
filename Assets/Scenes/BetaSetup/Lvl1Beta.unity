@@ -2072,8 +2072,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 679854269f4a4addbae06c9d83af0943, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GravityManager
-  gravityToggleKey: 103
-  topDownToggleKey: 116
+  gravityToggleKey: 101
+  topDownToggleKey: 113
   normalGravityScale: 1
   reversedGravityScale: -1
 --- !u!4 &82783452
@@ -44761,6 +44761,22 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 1769713786389672430, guid: f0e91cd5204c6164eb7e1558ea3dd62b, type: 3}
+      propertyPath: keyUIMap.Array.data[1].label
+      value: Left
+      objectReference: {fileID: 0}
+    - target: {fileID: 1769713786389672430, guid: f0e91cd5204c6164eb7e1558ea3dd62b, type: 3}
+      propertyPath: keyUIMap.Array.data[2].label
+      value: Right
+      objectReference: {fileID: 0}
+    - target: {fileID: 1769713786389672430, guid: f0e91cd5204c6164eb7e1558ea3dd62b, type: 3}
+      propertyPath: keyUIMap.Array.data[3].label
+      value: Gravity
+      objectReference: {fileID: 0}
+    - target: {fileID: 1769713786389672430, guid: f0e91cd5204c6164eb7e1558ea3dd62b, type: 3}
+      propertyPath: keyUIMap.Array.data[4].label
+      value: Rock
+      objectReference: {fileID: 0}
+    - target: {fileID: 1769713786389672430, guid: f0e91cd5204c6164eb7e1558ea3dd62b, type: 3}
       propertyPath: keyUIMap.Array.data[0].graphic
       value: 
       objectReference: {fileID: 1736234129}
@@ -44780,6 +44796,26 @@ PrefabInstance:
       propertyPath: keyUIMap.Array.data[4].graphic
       value: 
       objectReference: {fileID: 319578598}
+    - target: {fileID: 1769713786389672430, guid: f0e91cd5204c6164eb7e1558ea3dd62b, type: 3}
+      propertyPath: keyUIMap.Array.data[0].keys.Array.size
+      value: 3
+      objectReference: {fileID: 0}
+    - target: {fileID: 1769713786389672430, guid: f0e91cd5204c6164eb7e1558ea3dd62b, type: 3}
+      propertyPath: keyUIMap.Array.data[3].keys.Array.size
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 1769713786389672430, guid: f0e91cd5204c6164eb7e1558ea3dd62b, type: 3}
+      propertyPath: 'keyUIMap.Array.data[0].keys.Array.data[1]'
+      value: 119
+      objectReference: {fileID: 0}
+    - target: {fileID: 1769713786389672430, guid: f0e91cd5204c6164eb7e1558ea3dd62b, type: 3}
+      propertyPath: 'keyUIMap.Array.data[0].keys.Array.data[2]'
+      value: 273
+      objectReference: {fileID: 0}
+    - target: {fileID: 1769713786389672430, guid: f0e91cd5204c6164eb7e1558ea3dd62b, type: 3}
+      propertyPath: 'keyUIMap.Array.data[3].keys.Array.data[1]'
+      value: 101
+      objectReference: {fileID: 0}
     - target: {fileID: 3404468219642753960, guid: f0e91cd5204c6164eb7e1558ea3dd62b, type: 3}
       propertyPath: m_Camera
       value: 

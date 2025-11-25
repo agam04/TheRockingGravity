@@ -231,7 +231,13 @@ public class PlayerMoveController : MonoBehaviour
         float down = (Input.GetKey(KeyCode.S) || Input.GetKey(KeyCode.DownArrow)) ? -1f : 0f;
         inputY = up + down;
 
-        if (Input.GetKeyDown(KeyCode.Space) && !isInTopDownMode)
+        bool jumpPressed =
+            Input.GetKeyDown(KeyCode.Space) ||
+            Input.GetKeyDown(KeyCode.W) ||
+            Input.GetKeyDown(KeyCode.UpArrow);
+
+
+        if (jumpPressed && !isInTopDownMode)
             lastJumpPressedTime = Time.time;
     }
 
@@ -329,7 +335,13 @@ public class PlayerMoveController : MonoBehaviour
     private void ApplyVariableJumpCut()
     {
         if (isInTopDownMode) return;
-        if (!Input.GetKeyUp(KeyCode.Space)) return;
+
+        bool jumpReleased =
+            Input.GetKeyUp(KeyCode.Space) ||
+            Input.GetKeyUp(KeyCode.W) ||
+            Input.GetKeyUp(KeyCode.UpArrow);
+
+        if (!jumpReleased) return;
 
         float worldG = Physics2D.gravity.y * rb.gravityScale;
         bool movingAgainstGravity = (worldG < 0 && rb.linearVelocity.y > 0f) || (worldG > 0 && rb.linearVelocity.y < 0f);

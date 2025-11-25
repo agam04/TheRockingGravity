@@ -23,7 +23,7 @@ public class EndPoint : MonoBehaviour
         if (restartButton != null) restartButton.SetActive(true);
 
         // Find analytics component
-        analytics = FindObjectOfType<Analytics>();
+        analytics = FindFirstObjectByType<Analytics>();
     }
 
     void Update()

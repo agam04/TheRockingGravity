@@ -8,8 +8,8 @@ public class GravityManager : MonoBehaviour
     public static event Action<bool> OnTopDownModeChanged;
 
     [Header("Gravity Settings")]
-    public KeyCode gravityToggleKey = KeyCode.G;
-    public KeyCode topDownToggleKey  = KeyCode.T;
+    public KeyCode gravityToggleKey = KeyCode.E;
+    public KeyCode topDownToggleKey  = KeyCode.Q;
     public float normalGravityScale   = 1f;
     public float reversedGravityScale = -1f;
 
@@ -39,7 +39,7 @@ public class GravityManager : MonoBehaviour
     void Start()
     {
         // ✅ Find Analytics component once at start
-        analytics = FindObjectOfType<Analytics>();
+        analytics = FindFirstObjectByType<Analytics>();
         if (analytics == null)
         {
             Debug.LogWarning("Analytics script not found in scene!");
@@ -88,7 +88,7 @@ public class GravityManager : MonoBehaviour
 
     void ToggleTopDownMode()
     {
-        var player = FindObjectOfType<PlayerMoveController>();
+        var player = FindFirstObjectByType<PlayerMoveController>();
         if (player != null && player.isInHole)
         {
             Debug.Log("Cannot toggle top-down mode while player is in a hole!");
