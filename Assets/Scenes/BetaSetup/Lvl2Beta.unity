@@ -13862,7 +13862,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 843130b93cf390248833b55cdff557be, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::NextLevel
-  nextSceneName: TopDownLvl
+  nextSceneName: Lvl3Gold
 --- !u!114 &939252497
 MonoBehaviour:
   m_ObjectHideFlags: 0
