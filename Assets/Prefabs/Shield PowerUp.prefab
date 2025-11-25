@@ -190,6 +190,7 @@ GameObject:
   m_Component:
   - component: {fileID: 761364170004525582}
   - component: {fileID: 7307232107715231297}
+  - component: {fileID: 8522859306755920278}
   m_Layer: 0
   m_Name: Shield PowerUp
   m_TagString: PowerUp
@@ -262,6 +263,20 @@ BoxCollider2D:
   m_AutoTiling: 0
   m_Size: {x: 0.49714497, y: 0.62059927}
   m_EdgeRadius: 0
+--- !u!114 &8522859306755920278
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5624242374625890727}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7db55ed56a3ef5842a7da376df43cb78, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ShieldPickup
+  shield: {fileID: 0}
+  pickupSfx: {fileID: 0}
 --- !u!1 &7112787394096361295
 GameObject:
   m_ObjectHideFlags: 0
