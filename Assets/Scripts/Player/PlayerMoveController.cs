@@ -44,6 +44,7 @@ public class PlayerMoveController : MonoBehaviour
     private bool isInTopDownMode = false;
     private PlayerHealth playerHealth;
     private Analytics analytics;
+    private float lastFacingDirection = 1f; // 1 for right, -1 for left
 
     // Hole triggers
     public bool isInHole = false;
@@ -258,8 +259,14 @@ public class PlayerMoveController : MonoBehaviour
         else
         {
             // Side-scroller mode: only use Y rotation for left/right
-            // Reset Z rotation to prevent tilted sprites
-            transform.rotation = Quaternion.Euler(0f, inputX < 0f ? flip : 0f, 0f);
+            // Update lastFacingDirection only when there's actual input
+            if (inputX < 0f) 
+                lastFacingDirection = -1f;
+            else if (inputX > 0f)
+                lastFacingDirection = 1f;
+        
+            // Use the last facing direction instead of current input
+            transform.rotation = Quaternion.Euler(0f, lastFacingDirection < 0f ? flip : 0f, 0f);
         }
     }
 
