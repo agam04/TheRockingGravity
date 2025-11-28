@@ -137,52 +137,31 @@ public class SpikeHazard : MonoBehaviour
         }
     }
 
-void KillPlayer(GameObject player)
-{
-    if (hasKilledPlayer) return;
-    hasKilledPlayer = true;
-
-    // Play SFX if available
-    if (spikeHitSound != null && audioSource != null)
+    void KillPlayer(GameObject player)
     {
-        audioSource.PlayOneShot(spikeHitSound);
-    }
+        if (hasKilledPlayer) return;
+        hasKilledPlayer = true;
 
-    // Visual flash
-    StartCoroutine(SpikeKillEffect());
-
-    // Try to damage player instead of directly restarting
-    PlayerHealth health = player.GetComponent<PlayerHealth>();
-    if (health != null)
-    {
-        // Instantly set HP to zero
-        health.TakeDamage(health.currentHealth);
-        return;
-    }
-
-    // Fallback - restart if no PlayerHealth found
-    StartCoroutine(RestartLevelAfterDelay());
-}
-
-
-    // NEW: Call player death with proper method
-    IEnumerator CallPlayerDeath(PlayerController playerController)
-    {
-        // Stop player movement
-        Rigidbody2D playerRb = playerController.GetComponent<Rigidbody2D>();
-        if (playerRb != null)
+        // Play SFX if available
+        if (spikeHitSound != null && audioSource != null)
         {
-            playerRb.linearVelocity = Vector2.zero;
+            audioSource.PlayOneShot(spikeHitSound);
         }
 
-        // Wait a moment for spike effect
-        yield return new WaitForSeconds(0.5f);
+        // Visual flash
+        StartCoroutine(SpikeKillEffect());
 
-        // Restart scene
-        Debug.Log("Spike killed player - restarting level...");
-        UnityEngine.SceneManagement.SceneManager.LoadScene(
-            UnityEngine.SceneManagement.SceneManager.GetActiveScene().name
-        );
+        // Try to damage player instead of directly restarting
+        PlayerHealth health = player.GetComponent<PlayerHealth>();
+        if (health != null)
+        {
+            // Instantly set HP to zero
+            health.TakeDamage(health.currentHealth);
+            return;
+        }
+
+        // Fallback - restart if no PlayerHealth found
+        StartCoroutine(RestartLevelAfterDelay());
     }
 
     IEnumerator SpikeKillEffect()
