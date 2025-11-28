@@ -1,7 +1,6 @@
 using UnityEngine;
 using System.Collections;
 using System.Collections.Generic;
-
 public class PlayerController : MonoBehaviour
 {
     // Event for gravity changes

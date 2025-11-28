@@ -1,5 +1,4 @@
 using UnityEngine;
-using UnityEngine.SceneManagement; // only if you reload scene
 
 public class KillZone : MonoBehaviour
 {
@@ -7,11 +6,11 @@ public class KillZone : MonoBehaviour
     {
         if (other.CompareTag("Player"))
         {
-            // OPTION A: call your own death / respawn method
-            // other.GetComponent<PlayerHealth>().Die();
-
-            // OPTION B: simple – reload current scene
-            SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+            var health = other.GetComponent<PlayerHealth>();
+            if (health != null)
+            {
+                health.Die();
+            }
         }
     }
 }

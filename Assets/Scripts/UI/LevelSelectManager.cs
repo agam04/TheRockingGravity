@@ -26,7 +26,7 @@ public class LevelSelectManager : MonoBehaviour
     public void LoadLevel3()
     {
         // Must match the actual scene name: 
-        PlayerPrefs.SetString("NextLevel", "TopDownLvl");
+        PlayerPrefs.SetString("NextLevel", "Lvl3Gold");
 
         // Load the transition scene
         SceneManager.LoadScene("TransitionScene");
