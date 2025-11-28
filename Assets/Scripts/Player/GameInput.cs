@@ -20,16 +20,12 @@ public static class GameInput
     // ---- Jump (Space / W / UpArrow) ----
     public static bool JumpPressed()
     {
-        return Input.GetKeyDown(KeyCode.Space) ||
-               Input.GetKeyDown(KeyCode.W) ||
-               Input.GetKeyDown(KeyCode.UpArrow);
+        return Input.GetKeyDown(KeyCode.W) || Input.GetKeyDown(KeyCode.UpArrow);
     }
 
     public static bool JumpReleased()
     {
-        return Input.GetKeyUp(KeyCode.Space) ||
-               Input.GetKeyUp(KeyCode.W) ||
-               Input.GetKeyUp(KeyCode.UpArrow);
+        return Input.GetKeyUp(KeyCode.W) || Input.GetKeyUp(KeyCode.UpArrow);
     }
 
     // ---- Gravity + Top-down keys (E / Q) ----
@@ -46,6 +42,6 @@ public static class GameInput
     // ---- Rock placement (R) ----
     public static bool RockPlacePressed()
     {
-        return Input.GetKeyDown(KeyCode.R);
+        return Input.GetKeyDown(KeyCode.Space);
     }
 }
