@@ -138,17 +138,17 @@ public class PlayerHealth : MonoBehaviour
 
     void DespawnAllRocksAndZombies()
     {
-        // 尝试清除所有 ZombieRock
-        var zombies = FindObjectsOfType<ZombieRock>(true);
+        // ZombieRock
+        var zombies = FindObjectsByType<ZombieRock>(FindObjectsSortMode.None);
         foreach (var z in zombies)
             if (z) Destroy(z.gameObject);
 
-        // 清除 RockArmsZombie（生成的僵尸控制器）
-        var arms = FindObjectsOfType<RockArmsZombie>(true);
+        // RockArmsZombie
+        var arms = FindObjectsByType<RockArmsZombie>(FindObjectsSortMode.None);
         foreach (var a in arms)
             if (a) Destroy(a.gameObject);
 
-        // 如果普通 Rock 没脚本，可以用 Tag
+        // Rock 
         var rocks = GameObject.FindGameObjectsWithTag("Rock");
         foreach (var r in rocks)
             if (r) Destroy(r);

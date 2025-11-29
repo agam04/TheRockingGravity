@@ -26,7 +26,7 @@ public class EndPoint : MonoBehaviour
         if (controlButton != null) controlButton.SetActive(true);
 
         // Find analytics component
-        analytics = FindObjectOfType<Analytics>();
+        analytics = FindFirstObjectByType<Analytics>();
     }
 
     void Update()

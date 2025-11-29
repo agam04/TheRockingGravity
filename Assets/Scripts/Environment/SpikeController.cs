@@ -12,7 +12,6 @@ public class SpikeController : MonoBehaviour
     [Header("Visual Settings")] 
     public Color normalColor = Color.darkGray;
     public Color alertColor = Color.yellow;
-    private readonly float damageInterval = 1f;
     private bool isDead;
     private bool isPlayerNearby;
     private float lastDamageTime;
@@ -51,7 +50,7 @@ public class SpikeController : MonoBehaviour
         {
             var rb = other.gameObject.GetComponent<Rigidbody2D>();
             rb.linearVelocity = Vector2.zero;
-            rb.isKinematic = true; // 물리 정지
+            rb.bodyType = RigidbodyType2D.Kinematic;
         }
     }
     private void OnTriggerStay2D(Collider2D other)

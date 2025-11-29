@@ -51,7 +51,7 @@ public class RockArmsZombie : MonoBehaviour
         // ✅ Increment rock count in analytics when spawned
         if (!countedInAnalytics)
         {
-            Analytics analytics = FindObjectOfType<Analytics>();
+            Analytics analytics = FindFirstObjectByType<Analytics>();
             if (analytics != null)
             {
                 analytics.IncrementNumRocks();
