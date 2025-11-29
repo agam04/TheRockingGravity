@@ -31,12 +31,12 @@ public static class GameInput
     // ---- Gravity + Top-down keys (E / Q) ----
     public static bool GravityTogglePressed()
     {
-        return Input.GetKeyDown(KeyCode.E);
+        return Input.GetKeyDown(KeyCode.Q);
     }
 
     public static bool TopDownTogglePressed()
     {
-        return Input.GetKeyDown(KeyCode.Q);
+        return Input.GetKeyDown(KeyCode.E);
     }
 
     // ---- Rock placement (R) ----
