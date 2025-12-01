@@ -48,7 +48,6 @@ public class RockArmsZombie : MonoBehaviour
 
     void OnEnable()
     {
-        // ✅ Increment rock count in analytics when spawned
         if (!countedInAnalytics)
         {
             Analytics analytics = FindFirstObjectByType<Analytics>();
@@ -90,7 +89,6 @@ public class RockArmsZombie : MonoBehaviour
         if (TagIsNeutralizing(other.tag) && !neutralized)
         {
             neutralized = true;
-            // Rock stays alive for platforming
         }
     }
     
