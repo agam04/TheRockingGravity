@@ -191,9 +191,9 @@ MonoBehaviour:
   - Spike
   - Enemy
   zombieDamage: 15
-  zombieSpeed: 3
-  zombieMaxSpeed: 3
-  zombieAcceleration: 14
+  zombieSpeed: 1
+  zombieMaxSpeed: 2
+  zombieAcceleration: 8
   zombieSpinSpeed: 0
   zombieTint: {r: 1, g: 0, b: 0.101475716, a: 1}
   groundMask:

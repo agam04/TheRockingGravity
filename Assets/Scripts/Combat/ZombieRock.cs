@@ -113,7 +113,6 @@ public class ZombieRock : MonoBehaviour
         float distToPlayer = toP.magnitude;
         Vector2 toPDir = toP.sqrMagnitude > 0.0001f ? toP.normalized : Vector2.zero;
 
-        // ✅ Better stuck detection - check both position and velocity
         float moved = Vector2.Distance(lastPosition, transform.position);
         float speed = rb.linearVelocity.magnitude;
         bool isStuck = (moved < 0.1f || speed < 0.5f) && distToPlayer > 1.5f;
@@ -167,7 +166,6 @@ public class ZombieRock : MonoBehaviour
             Color modeColor = currentMode == ChaseMode.Flying ? Color.cyan : Color.green;
             Debug.DrawRay(transform.position, Vector3.up * 0.5f, modeColor);
             
-            // Show velocity
             Debug.DrawRay(transform.position, rb.linearVelocity * 0.5f, Color.yellow);
         }
     }
