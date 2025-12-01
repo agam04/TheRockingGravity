@@ -44,6 +44,7 @@ public class PlayerMoveController : MonoBehaviour
     private bool isInTopDownMode = false;
     private PlayerHealth playerHealth;
     private Analytics analytics;
+    private float lastFacingDirection = 1f; // 1 for right, -1 for left
 
     // Hole triggers
     public bool isInHole = false;
@@ -223,15 +224,10 @@ public class PlayerMoveController : MonoBehaviour
 
     private void ReadInput()
     {
-        float left = (Input.GetKey(KeyCode.A) || Input.GetKey(KeyCode.LeftArrow)) ? -1f : 0f;
-        float right = (Input.GetKey(KeyCode.D) || Input.GetKey(KeyCode.RightArrow)) ? 1f : 0f;
-        inputX = left + right;
+        inputX = GameInput.GetHorizontal();
+        inputY = GameInput.GetVertical();
 
-        float up = (Input.GetKey(KeyCode.W) || Input.GetKey(KeyCode.UpArrow)) ? 1f : 0f;
-        float down = (Input.GetKey(KeyCode.S) || Input.GetKey(KeyCode.DownArrow)) ? -1f : 0f;
-        inputY = up + down;
-
-        if (Input.GetKeyDown(KeyCode.Space) && !isInTopDownMode)
+        if (GameInput.JumpPressed() && !isInTopDownMode)
             lastJumpPressedTime = Time.time;
     }
 
@@ -263,8 +259,14 @@ public class PlayerMoveController : MonoBehaviour
         else
         {
             // Side-scroller mode: only use Y rotation for left/right
-            // Reset Z rotation to prevent tilted sprites
-            transform.rotation = Quaternion.Euler(0f, inputX < 0f ? flip : 0f, 0f);
+            // Update lastFacingDirection only when there's actual input
+            if (inputX < 0f) 
+                lastFacingDirection = -1f;
+            else if (inputX > 0f)
+                lastFacingDirection = 1f;
+        
+            // Use the last facing direction instead of current input
+            transform.rotation = Quaternion.Euler(0f, lastFacingDirection < 0f ? flip : 0f, 0f);
         }
     }
 
@@ -329,12 +331,18 @@ public class PlayerMoveController : MonoBehaviour
     private void ApplyVariableJumpCut()
     {
         if (isInTopDownMode) return;
-        if (!Input.GetKeyUp(KeyCode.Space)) return;
+        if (!GameInput.JumpReleased()) return;
 
         float worldG = Physics2D.gravity.y * rb.gravityScale;
-        bool movingAgainstGravity = (worldG < 0 && rb.linearVelocity.y > 0f) || (worldG > 0 && rb.linearVelocity.y < 0f);
+        bool movingAgainstGravity =
+            (worldG < 0 && rb.linearVelocity.y > 0f) ||
+            (worldG > 0 && rb.linearVelocity.y < 0f);
+
         if (movingAgainstGravity)
-            rb.linearVelocity = new Vector2(rb.linearVelocity.x, rb.linearVelocity.y * (1f - Mathf.Clamp01(lowJumpCut)));
+            rb.linearVelocity = new Vector2(
+                rb.linearVelocity.x,
+                rb.linearVelocity.y * (1f - Mathf.Clamp01(lowJumpCut))
+            );
     }
 
     private void OnGravityChanged(float newGravityScale)
@@ -352,7 +360,7 @@ public class PlayerMoveController : MonoBehaviour
 
     private void HandleRockPlace()
     {
-        if (!rockPrefab || Time.timeScale == 0 || !Input.GetKeyDown(KeyCode.R)) return;
+        if (!rockPrefab || Time.timeScale == 0 || !GameInput.RockPlacePressed()) return;
 
         Vector3 forward = (sprite && sprite.flipX) ? Vector3.left : Vector3.right;
         Vector3 spawnPos = rockSpawnPoint ? rockSpawnPoint.position : (transform.position + forward * placeOffset);
