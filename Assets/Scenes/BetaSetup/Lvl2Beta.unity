@@ -1197,8 +1197,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 679854269f4a4addbae06c9d83af0943, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GravityManager
-  gravityToggleKey: 103
-  topDownToggleKey: 116
   normalGravityScale: 1
   reversedGravityScale: -1
 --- !u!4 &82783452
@@ -2669,6 +2667,14 @@ PrefabInstance:
     - target: {fileID: 3594010891256871348, guid: 1697e71ac93908346b502345389c0fa3, type: 3}
       propertyPath: m_Layer
       value: 12
+      objectReference: {fileID: 0}
+    - target: {fileID: 4225545118462512475, guid: 1697e71ac93908346b502345389c0fa3, type: 3}
+      propertyPath: bulletSpeed
+      value: 6
+      objectReference: {fileID: 0}
+    - target: {fileID: 4225545118462512475, guid: 1697e71ac93908346b502345389c0fa3, type: 3}
+      propertyPath: fireInterval
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 4278337046905803692, guid: 1697e71ac93908346b502345389c0fa3, type: 3}
       propertyPath: m_LocalPosition.x
@@ -15404,7 +15410,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7922582960961755457, guid: b89693e687fec6d4bbde4d5373ca0ef0, type: 3}
       propertyPath: m_LocalScale.x
-      value: 103.34333
+      value: 96.86371
       objectReference: {fileID: 0}
     - target: {fileID: 7922582960961755457, guid: b89693e687fec6d4bbde4d5373ca0ef0, type: 3}
       propertyPath: m_LocalScale.y
@@ -15416,7 +15422,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7922582960961755457, guid: b89693e687fec6d4bbde4d5373ca0ef0, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -183.2633
+      value: -186.5038
       objectReference: {fileID: 0}
     - target: {fileID: 7922582960961755457, guid: b89693e687fec6d4bbde4d5373ca0ef0, type: 3}
       propertyPath: m_LocalPosition.y
@@ -26231,7 +26237,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7922582960961755457, guid: b89693e687fec6d4bbde4d5373ca0ef0, type: 3}
       propertyPath: m_LocalScale.y
-      value: 19.49541
+      value: 20.055872
       objectReference: {fileID: 0}
     - target: {fileID: 7922582960961755457, guid: b89693e687fec6d4bbde4d5373ca0ef0, type: 3}
       propertyPath: m_LocalScale.z
@@ -26243,7 +26249,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7922582960961755457, guid: b89693e687fec6d4bbde4d5373ca0ef0, type: 3}
       propertyPath: m_LocalPosition.y
-      value: -30.538
+      value: -30.2575
       objectReference: {fileID: 0}
     - target: {fileID: 7922582960961755457, guid: b89693e687fec6d4bbde4d5373ca0ef0, type: 3}
       propertyPath: m_LocalPosition.z
@@ -28366,7 +28372,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c4cc617049424385a01000b8a3838c9f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerMoveController
-  moveSpeed: 4
+  moveSpeed: 5.5
   jumpHeight: 2
   jumpBufferTime: 0.12
   lowJumpCut: 0.5

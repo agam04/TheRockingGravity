@@ -197,9 +197,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BulletProjectile
   speed: 12
   lifeTime: 3
-  hitLayers:
-    serializedVersion: 2
-    m_Bits: 4294967295
 --- !u!1 &6115304006611650259
 GameObject:
   m_ObjectHideFlags: 0
