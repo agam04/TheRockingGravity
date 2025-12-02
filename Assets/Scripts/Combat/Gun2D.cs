@@ -8,8 +8,8 @@ public class Gun2D : MonoBehaviour
 
     [Header("Firing Settings")]
     [SerializeField] bool autoFire = true;
-    [SerializeField, Min(0.05f)] float fireInterval = 0.7f;
-    [SerializeField] float bulletSpeed = 12f;
+    [SerializeField, Min(0.05f)] float fireInterval = 3f;
+    [SerializeField] float bulletSpeed = 2f;
 
     float _timer;
 
