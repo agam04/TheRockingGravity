@@ -78,3 +78,6 @@ crashlytics-build.properties
 .Trashes
 ehthumbs.db
 Thumbs.db
+
+# Claude Code memory
+.claude/
